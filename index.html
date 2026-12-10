@@ -8,118 +8,176 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--main:#3EBAD0;--main-d:#2a9db1;--accent:#FBDE71;--ink:#243b44;--muted:#6b828c;--line:#dcebee;--bg:#fff;--chip:#eef7f9;--danger:#e05656}
+:root{--main:#3EBAD0;--main-d:#2a9db1;--accent:#FBDE71;--ink:#16161a;--sub:#7a7a83;--line:#dddde1;--gray:#f4f4f2;--bg:#f7f7f8;--danger:#e05656}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
-.logo{font-weight:900;font-size:18px;color:var(--main-d);margin-right:auto;cursor:pointer}
-.logo span{background:var(--accent);border-radius:8px;padding:1px 7px;color:var(--ink)}
-nav button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
-nav button.on{background:var(--main);border-color:var(--main);color:#fff}
-main{max-width:1080px;margin:0 auto;padding:18px 14px 70px}
-.hero{background:linear-gradient(135deg,#eaf8fa,#fdf6d8);border-radius:20px;padding:26px 20px;text-align:center;margin-bottom:18px}
-.hero h1{font-size:clamp(22px,5vw,34px);font-weight:900}
-.hero h1 em{font-style:normal;color:var(--main-d)}
-.hero p{color:var(--muted);margin-top:8px;font-size:14px}
-.searchbox{display:flex;gap:8px;max-width:640px;margin:16px auto 0}
-.searchbox input{flex:1;border:2px solid var(--line);border-radius:999px;padding:11px 16px;font-size:15px;font-family:inherit;min-width:0}
-.btn{background:var(--main);color:#fff;border:none;border-radius:999px;padding:11px 20px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap}
-.btn.acc{background:var(--accent);color:var(--ink)}
-.btn.ghost{background:#fff;color:var(--main-d);border:2px solid var(--main)}
-.btn.small{padding:6px 13px;font-size:12px}
-.btn.danger{background:var(--danger)}
-.btn:disabled{opacity:.5;cursor:wait}
-h2.sec{font-size:17px;font-weight:900;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
-h2.sec::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);box-shadow:0 0 0 2px var(--main)}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:2px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
-.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+body{font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:#e7eaed;-webkit-text-size-adjust:100%}
+button{font-family:inherit}
+.app{max-width:430px;margin:0 auto;background:var(--bg);min-height:100dvh;box-shadow:0 0 24px rgba(22,22,26,.10);position:relative}
+/* ===== Top App Bar（Figma: ベースカラー #3EBAD0 / 64px相当） ===== */
+header#appbar{position:sticky;top:0;z-index:45;background:var(--main);color:#fff;display:flex;align-items:center;gap:4px;height:56px;padding:0 12px 0 6px}
+#app-back{background:none;border:none;color:#fff;width:40px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+#app-back[hidden]{display:none}
+#app-back svg{width:26px;height:26px}
+.app-title{font-weight:800;font-size:17px;letter-spacing:.02em;flex:1;white-space:nowrap;overflow:hidden;cursor:pointer}
+.app-action{flex:none;display:flex;align-items:center}
+#app-bell{display:flex;color:#fff}
+#app-bell svg{width:22px;height:22px}
+#app-fav{background:none;border:none;color:#fff;width:40px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#app-fav[hidden]{display:none}
+#app-fav svg{width:23px;height:23px}
+main{padding:14px 16px 118px}
+/* ===== キャッチコピー ===== */
+.catch{padding:4px 2px 12px}
+.catch h1{font-size:21px;font-weight:900;line-height:1.35}
+.catch h1 em{font-style:normal;color:var(--main-d)}
+.catch p{color:var(--sub);margin-top:5px;font-size:12.5px;line-height:1.7}
+/* ===== 検索バー（Figma: グレー #f4f4f2 のピル） ===== */
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--gray);border-radius:999px;padding:6px 6px 6px 14px}
+.searchbox svg{width:18px;height:18px;color:var(--sub);flex:none}
+.searchbox input{flex:1;border:none;background:transparent;outline:none;font-size:14px;font-family:inherit;min-width:0;color:var(--ink)}
+.searchbox input::placeholder{color:#9e9ea6}
+#kw-btn{background:var(--ink);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer;flex:none}
+/* ===== 見出し ===== */
+h2.sec{font-size:16px;font-weight:900;margin:22px 0 10px;color:var(--ink)}
+.sec-row{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}
+.sec-row h2.sec{margin:0}
+.link-btn{background:none;border:none;color:var(--main-d);font-weight:700;font-size:13px;cursor:pointer;padding:2px 0}
+/* ===== チップ（Figma: 白＋1px #dddde1、選択中は #FBDE71） ===== */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:32px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
+.chip.on{background:var(--accent);border-color:var(--accent);font-weight:700}
 .chip.muted{opacity:.45}
-.cat-label{font-size:12px;font-weight:800;color:var(--main-d);margin:12px 0 6px}
-.selected-bar{background:#fffbe8;border:2px dashed var(--accent);border-radius:14px;padding:10px 12px;margin-top:14px;font-size:13px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
-.toolbar select{border:2px solid var(--line);border-radius:999px;padding:7px 10px;font-family:inherit;font-weight:700;font-size:13px}
-.count{font-size:13px;color:var(--muted);font-weight:700}
-.grid{columns:2;column-gap:14px}
-@media(min-width:700px){.grid{columns:3}}
-@media(min-width:1000px){.grid{columns:4}}
-.card{break-inside:avoid;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;cursor:pointer}
-.card:hover{border-color:var(--main)}
-.card .ph{background:#eef7f9;min-height:90px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;font-weight:700}
-.card img,.card video{width:100%;display:block}
-.badge{display:inline-block;background:var(--accent);color:var(--ink);font-size:10px;font-weight:900;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
-.card .body{padding:10px 12px}
-.card .ttl{font-weight:800;font-size:14px;word-break:break-word}
-.card .tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
-.card .tags span{background:var(--chip);border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px}
-.card .meta{margin-top:7px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
-.empty{text-align:center;color:var(--muted);padding:36px 10px;font-weight:700;line-height:1.9}
+.cat-label{font-size:13px;font-weight:800;color:var(--main);margin:14px 0 8px}
+.pill{display:inline-block;background:var(--accent);border-radius:999px;font-size:13px;font-weight:700;padding:5px 12px;margin:0 4px 4px 0}
+.sr-select{display:none!important}
+select.pill-select{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink)}
+/* ===== ボタン（Figma: Primaryは黒・角丸8px） ===== */
+.btn{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:13px 20px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap;display:inline-block;text-align:center}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.acc{background:var(--accent);color:var(--ink)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.small{padding:8px 14px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:wait}
+/* ===== 選択中タグ（組み合わせ検索） ===== */
+.selected-bar{margin-top:4px;font-size:13px;line-height:1.9}
+.selected-bar b{display:block;margin-bottom:6px}
+/* ===== 結果ツールバー ===== */
+.res-head{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 4px}
+.res-head .count{font-size:15px;font-weight:900;color:var(--ink)}
+.res-head .note{font-size:11px;color:var(--sub)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 14px}
+.count{font-size:13px;color:var(--sub);font-weight:700}
+/* ===== カード（Figma 06: 2カラム・マソンリー） ===== */
+.grid{columns:2;column-gap:12px}
+.card{position:relative;break-inside:avoid;background:#fff;border:1px solid #e4e4e7;border-radius:12px;overflow:hidden;margin-bottom:12px;cursor:pointer}
+.card .ph{background:var(--gray);min-height:110px;display:flex;align-items:center;justify-content:center;color:#9e9ea6;font-size:12px;font-weight:700}
+.card img,.card video{width:100%;display:block;background:var(--gray)}
+.badge{position:absolute;top:8px;left:8px;z-index:2;background:var(--main);color:#fff;font-size:10px;font-weight:900;border-radius:999px;padding:2px 9px}
+.card .body{padding:9px 11px 10px}
+.card .ttl{font-weight:800;font-size:13px;line-height:1.5;word-break:break-word}
+.card .tags{margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 6px}
+.card .tags span{background:none;border-radius:0;font-size:11.5px;font-weight:700;padding:0;color:var(--main-d)}
+.card .tags span::before{content:"#"}
+.card .meta{margin-top:6px;font-size:11px;color:var(--sub);display:flex;justify-content:space-between}
+.empty{text-align:center;color:var(--sub);padding:36px 10px;font-weight:700;line-height:1.9;font-size:13px}
 .view{display:none}.view.on{display:block}
-form .field{margin-bottom:14px}
-form label{display:block;font-weight:800;font-size:13px;margin-bottom:6px}
-form input[type=text],form textarea,form select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff}
+/* ===== フォーム（Figma 08/10） ===== */
+form .field{margin-bottom:16px}
+form label{display:block;font-weight:800;font-size:14px;margin-bottom:8px}
+form input[type=text],form textarea,form select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
 form textarea{min-height:74px;resize:vertical}
-.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.7}
-.warn{background:#fff3f3;border:2px solid #f3c1c1;color:#a33;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin-top:8px;display:none;line-height:1.7}
+form input[type=text]::placeholder,form textarea::placeholder{color:#9e9ea6}
+.hint{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.7}
+.warn{background:#fdf6d8;border:1px solid var(--accent);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;margin-top:8px;display:none;line-height:1.7}
 .suggest{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .msg{font-size:13px;font-weight:800;margin-top:10px;min-height:20px}
 .msg.ok{color:var(--main-d)}.msg.err{color:var(--danger)}
-.modal-bg{position:fixed;inset:0;background:rgba(20,40,48,.55);z-index:60;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 10px}
-.modal-bg.on{display:flex}
-.modal{background:#fff;border-radius:20px;max-width:640px;width:100%;padding:18px;margin:auto}
-.modal img,.modal video{width:100%;border-radius:14px;background:#eef7f9}
-.modal h3{font-size:19px;font-weight:900;margin:12px 0 6px;word-break:break-word}
-.memo{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:9px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
-.memo b{color:var(--main-d)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.list-item{border:2px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:10px;font-size:13px;line-height:1.8}
+.upload-box{border:1px solid var(--line);border-radius:12px;background:#fff;padding:20px 14px;text-align:center}
+.upload-box input[type=file]{max-width:100%}
+#p-preview img,#p-preview video{border-radius:12px}
+/* ===== マイページ ===== */
+.panel{background:#fff;border:1px solid #e7e7ea;border-radius:14px;padding:14px;margin-bottom:14px}
+.panel h2.sec{margin-top:0}
+.list-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13px;line-height:1.8;background:#fff}
 .list-item .ttl{font-weight:800}
-.pill{display:inline-block;border-radius:999px;font-size:11px;font-weight:800;padding:1px 9px;background:var(--chip)}
-.pill.red{background:#ffe3e3;color:#a33}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px;border-top:2px solid var(--line);line-height:1.9}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;line-height:1.9}
+/* ===== 下部タブバー（Figma: 白・上罫線、選択中は #FBDE71 の角丸） ===== */
+#tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#fff;box-shadow:0 -1px 0 rgba(0,0,0,.06);display:flex;justify-content:space-between;padding:6px 12px calc(8px + env(safe-area-inset-bottom));z-index:50}
+.tab{width:76px;height:54px;border:none;background:transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#8a8a93;cursor:pointer}
+.tab svg{width:24px;height:24px}
+.tab.on{background:var(--accent);color:var(--ink)}
+/* ===== 詳細（Figma 07: フル画面シート） ===== */
+.modal-bg{position:fixed;inset:0;background:rgba(22,22,26,.5);z-index:80;display:none;justify-content:center}
+.modal-bg.on{display:flex}
+.modal{background:#fff;width:min(430px,100%);height:100dvh;overflow-y:auto}
+.modal-bar{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;display:flex;align-items:center;height:56px;padding:0 12px 0 6px}
+.modal-back{background:none;border:none;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;gap:2px;cursor:pointer;width:96px;font-family:inherit}
+.modal-back svg{width:24px;height:24px}
+.modal-bar-title{flex:1;text-align:center;font-weight:800;font-size:16px}
+.modal-bar-sp{width:96px;flex:none}
+#modal-media .ph{min-height:230px;background:var(--gray);display:flex;align-items:center;justify-content:center;color:#9e9ea6;font-weight:700;font-size:13px}
+#modal-media img,#modal-media video{width:100%;display:block;background:var(--gray)}
+.modal-body{padding:16px 16px 40px}
+.modal h3{font-size:20px;font-weight:900;margin:2px 0 10px;word-break:break-word;line-height:1.4}
+.memo{background:transparent;border-top:1px solid var(--line);border-radius:0;padding:12px 0 2px;font-size:13.5px;margin-top:12px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.memo b{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}
+.fav-row{margin-top:18px}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo" data-nav="home">ミーム検索<span>アプリ</span></div>
-  <nav>
-    <button data-nav="home" class="nav-btn on">ホーム</button>
-    <button data-nav="post" class="nav-btn">投稿する</button>
-    <button data-nav="tag" class="nav-btn">タグ作成</button>
-    <button data-nav="mypage" class="nav-btn">マイページ</button>
-  </nav>
+<div class="app">
+<header id="appbar">
+  <button id="app-back" hidden aria-label="戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+  <div class="app-title" id="app-title" data-nav="home">ミーム検索</div>
+  <div class="app-action">
+    <span id="app-bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+    <button id="app-fav" hidden aria-label="お気に入り"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+  </div>
 </header>
 <main>
-  <!-- ============ HOME / SEARCH ============ -->
+  <!-- ============ HOME（Figma 05＋09＋06） ============ -->
   <section id="view-home" class="view on">
-    <div class="hero">
+    <div class="catch">
       <h1>あの画像、<em>すぐ見つかる。</em></h1>
       <p>タグを重ねて、ネットミームを細かく検索できるアプリです。</p>
-      <div class="searchbox">
-        <input type="text" id="kw" placeholder="キーワードで探す">
-        <button class="btn" id="kw-btn">検索</button>
-      </div>
-      <p class="hint">検索例：[作品名〇〇] × [感情〇〇] × [シチュエーション〇〇]</p>
     </div>
-    <h2 class="sec">タグで探す（タップで組み合わせ）</h2>
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input type="text" id="kw" placeholder="タグ・キーワードで検索">
+      <button id="kw-btn">検索</button>
+    </div>
+    <p class="hint">検索例：[作品名〇〇] × [感情〇〇] × [シチュエーション〇〇]</p>
+    <div class="chips" id="media-chips" style="margin-top:12px"></div>
+    <select id="media-sel" class="pill-select" style="margin-top:12px">
+      <option value="all">すべて</option>
+      <option value="image">画像</option>
+      <option value="gif">GIF</option>
+      <option value="video">動画</option>
+    </select>
+    <div class="sec-row">
+      <h2 class="sec">カテゴリ別に探す</h2>
+      <button class="link-btn" data-nav="tag">＋ 新規作成</button>
+    </div>
     <div id="tag-groups"></div>
+    <h2 class="sec">タグを組み合わせて検索</h2>
     <div class="selected-bar" id="selected-bar" style="display:none">
-      <b>選択中のタグ（すべて含む投稿だけ表示）：</b>
+      <b>選択中のタグ（すべて含む素材を優先）：</b>
       <span id="selected-chips"></span>
       <button class="btn small ghost" id="clear-tags">クリア</button>
     </div>
+    <p class="hint">タグをタップすると組み合わせ条件に追加されます。タグを追加・削除すると検索条件が変わります。</p>
     <div id="related-box"></div>
-    <div class="toolbar">
+    <div class="res-head">
       <span class="count" id="result-count"></span>
-      <select id="sort-sel">
+      <span class="note">Pinterest風グリッド</span>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="sort-chips"></div>
+      <select id="sort-sel" class="pill-select">
         <option value="new">新着順</option>
-        <option value="pop">人気順（お気に入り数）</option>
-      </select>
-      <select id="media-sel">
-        <option value="all">すべて</option>
-        <option value="image">画像</option>
-        <option value="gif">GIF</option>
-        <option value="video">動画</option>
+        <option value="pop">人気順</option>
       </select>
       <button class="btn small ghost" id="fav-only-btn">お気に入りだけ</button>
     </div>
@@ -127,19 +185,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px;bor
     <div class="empty" id="grid-empty" style="display:none">まだ投稿がありません。<br>「投稿する」から最初の1件を投稿してみてね。</div>
   </section>
 
-  <!-- ============ POST ============ -->
+  <!-- ============ POST（Figma 08） ============ -->
   <section id="view-post" class="view">
-    <h2 class="sec">投稿する</h2>
     <form id="post-form">
       <div class="field">
-        <label>画像・GIF・動画ファイル</label>
-        <input type="file" id="p-file" accept="image/*,video/*">
-        <p class="hint">ファイルを選ぶと自動でアップロードされます。GIFは画像として選んでください（種類でGIFを選ぶとGIFバッジが付きます）。</p>
+        <label>画像・GIFを投稿</label>
+        <div class="upload-box">
+          <input type="file" id="p-file" accept="image/*,video/*">
+          <p class="hint">タップして画像・GIFを選ぶと、自動でアップロードされます。GIFは画像として選んでください（種類でGIFを選ぶとGIFバッジが付きます）。</p>
+        </div>
         <div id="p-preview" style="margin-top:8px"></div>
       </div>
       <div class="field">
         <label>種類</label>
-        <select id="p-type">
+        <div class="chips" id="p-type-chips"></div>
+        <select id="p-type" class="pill-select">
           <option value="image">画像</option>
           <option value="gif">GIF</option>
           <option value="video">動画</option>
@@ -150,18 +210,22 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px;bor
         <input type="text" id="p-title" placeholder="[タイトルを入力]" required>
       </div>
       <div class="field">
-        <label>タグ（複数OK）</label>
-        <input type="text" id="p-tag-input" placeholder="タグ名を入力すると候補が出ます" autocomplete="off">
+        <label>タグの分類（作成時に選択）</label>
+        <div class="chips" id="p-tag-cat-chips"></div>
+        <select id="p-tag-cat" class="pill-select">
+          <option>作品・ジャンル</option><option>人物・キャラクター</option>
+          <option>感情・表情</option><option>状況・用途</option>
+          <option>セリフ・構文</option><option>その他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>タグ（自由に作成・追加できます）</label>
+        <input type="text" id="p-tag-input" placeholder="新しいタグを入力して追加（例：怒り）" autocomplete="off">
         <div class="suggest" id="p-tag-suggest"></div>
         <div class="row" style="margin-top:8px">
-          <select id="p-tag-cat" style="width:auto">
-            <option>作品・ジャンル</option><option>人物・キャラクター</option>
-            <option>感情・表情</option><option>状況・用途</option>
-            <option>セリフ・構文</option><option>その他</option>
-          </select>
           <button type="button" class="btn small acc" id="p-tag-add">この名前で新規タグを追加</button>
         </div>
-        <p class="hint">候補に出たタグはタップで追加。新しい名前は右の分類で新規作成できます。同じタグは2回追加できません。</p>
+        <p class="hint">候補に出たタグはタップで追加できます。同じタグは重複して追加できません。</p>
         <div class="chips" id="p-tag-chips" style="margin-top:8px"></div>
       </div>
       <div class="field">
@@ -172,96 +236,112 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px;bor
         <label>構文メモ（どう使われるか）</label>
         <textarea id="p-phrase" placeholder="例：圧が強い場面で使う など"></textarea>
       </div>
-      <button class="btn" type="submit" id="p-submit">投稿する</button>
+      <button class="btn block" type="submit" id="p-submit">投稿する</button>
       <p class="msg" id="p-msg"></p>
     </form>
   </section>
 
-  <!-- ============ TAG CREATE ============ -->
+  <!-- ============ TAG CREATE（Figma 10） ============ -->
   <section id="view-tag" class="view">
-    <h2 class="sec">タグを作成する</h2>
     <form id="tag-form">
       <div class="field">
-        <label>タグ名（自由入力）</label>
+        <label>タグ名（自由に入力できます）</label>
         <input type="text" id="t-name" placeholder="例：無言の圧" required>
         <div class="warn" id="t-similar"></div>
       </div>
       <div class="field">
-        <label>分類</label>
-        <select id="t-cat">
+        <label>分類を選ぶ</label>
+        <div class="chips" id="t-cat-chips"></div>
+        <select id="t-cat" class="pill-select">
           <option>作品・ジャンル</option><option>人物・キャラクター</option>
           <option>感情・表情</option><option>状況・用途</option>
           <option>セリフ・構文</option><option>その他</option>
         </select>
       </div>
       <div class="field">
-        <label>関連タグ（表記ゆれ・似たタグがあれば選んでね）</label>
+        <label>関連タグ（表記ゆれ・類似）</label>
         <div class="chips" id="t-related-chips"></div>
-        <p class="hint">例：怒り に対して 激怒・ブチギレ など。関連づけは両方向に保存されます。</p>
+        <p class="hint">例：怒り に対して 激怒・ブチギレ など。関連づけは両方向に保存されます。既存タグを選ぶと、タグの乱立を防げます。</p>
       </div>
-      <button class="btn" type="submit">タグを作成</button>
+      <button class="btn block" type="submit">タグを作成</button>
       <p class="msg" id="t-msg"></p>
     </form>
     <h2 class="sec">タグ一覧</h2>
     <div id="tag-list"></div>
   </section>
 
-  <!-- ============ MYPAGE ============ -->
+  <!-- ============ MYPAGE（Figmaの意匠に合わせて構成） ============ -->
   <section id="view-mypage" class="view">
-    <h2 class="sec">マイページ</h2>
-    <h2 class="sec">ミュートしたタグ</h2>
-    <p class="hint">ミュートしたタグが付いた投稿は、ホーム・検索結果・お気に入りに表示されなくなります（この端末だけの設定）。</p>
-    <div class="row" style="margin:10px 0">
-      <input type="text" id="m-input" placeholder="ミュートするタグ名" style="flex:1;border:2px solid var(--line);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:14px;min-width:140px">
-      <button class="btn small" id="m-add">ミュートする</button>
+    <div class="panel">
+      <h2 class="sec">ミュートしたタグ</h2>
+      <p class="hint">ミュートしたタグが付いた投稿は、ホーム・検索結果・お気に入りに表示されなくなります（この端末だけの設定）。</p>
+      <div class="row" style="margin:10px 0">
+        <input type="text" id="m-input" placeholder="ミュートするタグ名" style="flex:1;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:14px;min-width:140px;background:#fff">
+        <button class="btn small" id="m-add">ミュートする</button>
+      </div>
+      <div class="suggest" id="m-suggest"></div>
+      <div class="chips" id="m-chips" style="margin-top:10px"></div>
     </div>
-    <div class="suggest" id="m-suggest"></div>
-    <div class="chips" id="m-chips" style="margin-top:10px"></div>
-
-    <h2 class="sec">通報の管理</h2>
-    <p class="hint">未対応の通報が3件以上集まった投稿は、自動で非表示になります。</p>
-    <div id="report-list"></div>
-
-    <h2 class="sec">データのバックアップ</h2>
-    <p class="hint">全データ（投稿・タグ・関連タグ・ミュート設定）を1つのJSONファイルに書き出せます。タグは名前で記録されるので、将来別の環境に引っ越すときも読み直せます。同じファイルを2回取り込んでも、タイトルと投稿日時が同じ投稿は重複としてスキップされます。</p>
-    <div class="row" style="margin-top:10px">
-      <button class="btn" id="export-btn">エクスポート（ダウンロード）</button>
-      <label class="btn ghost" style="cursor:pointer">インポート（ファイルを選ぶ）<input type="file" id="import-file" accept=".json,application/json" style="display:none"></label>
+    <div class="panel">
+      <h2 class="sec">通報の管理</h2>
+      <p class="hint">未対応の通報が3件以上集まった投稿は、自動で非表示になります。</p>
+      <div id="report-list" style="margin-top:10px"></div>
     </div>
-    <p class="msg" id="b-msg"></p>
+    <div class="panel">
+      <h2 class="sec">データのバックアップ</h2>
+      <p class="hint">全データ（投稿・タグ・関連タグ・ミュート設定）を1つのJSONファイルに書き出せます。タグは名前で記録されるので、将来別の環境に引っ越すときも読み直せます。同じファイルを2回取り込んでも、タイトルと投稿日時が同じ投稿は重複としてスキップされます。</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="export-btn">エクスポート（ダウンロード）</button>
+        <label class="btn ghost" style="cursor:pointer">インポート（ファイルを選ぶ）<input type="file" id="import-file" accept=".json,application/json" style="display:none"></label>
+      </div>
+      <p class="msg" id="b-msg"></p>
+    </div>
   </section>
 </main>
 <footer>ミーム検索アプリ<br>URLは身内だけに渡して使ってね。</footer>
+<nav id="tabbar">
+  <button class="tab nav-btn on" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>ホーム</span></button>
+  <button class="tab nav-btn" data-nav="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>追加</span></button>
+  <button class="tab" id="tab-fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>お気に入り</span></button>
+  <button class="tab nav-btn" data-nav="mypage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>マイページ</span></button>
+</nav>
+</div>
 
-<!-- ============ DETAIL MODAL ============ -->
+<!-- ============ DETAIL（Figma 07） ============ -->
 <div class="modal-bg" id="modal-bg">
   <div class="modal">
-    <div class="row" style="justify-content:flex-end"><button class="btn small ghost" id="modal-close">閉じる</button></div>
-    <div id="modal-media"></div>
-    <h3 id="modal-title"></h3>
-    <div class="chips" id="modal-tags"></div>
-    <div class="memo" id="modal-source" style="display:none"></div>
-    <div class="memo" id="modal-phrase" style="display:none"></div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn acc" id="modal-fav">☆ お気に入り</button>
-      <span class="count" id="modal-favcount"></span>
+    <div class="modal-bar">
+      <button class="modal-back" id="modal-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg><span>閉じる</span></button>
+      <div class="modal-bar-title">ミーム詳細</div>
+      <span class="modal-bar-sp"></span>
     </div>
-    <h2 class="sec">この投稿を通報する</h2>
-    <form id="report-form">
-      <div class="field">
-        <label>理由</label>
-        <select id="r-reason">
-          <option>スパム・宣伝</option><option>不適切な内容</option>
-          <option>著作権が心配</option><option>その他</option>
-        </select>
+    <div id="modal-media"></div>
+    <div class="modal-body">
+      <h3 id="modal-title"></h3>
+      <div class="chips" id="modal-tags"></div>
+      <div class="memo" id="modal-source" style="display:none"></div>
+      <div class="memo" id="modal-phrase" style="display:none"></div>
+      <div class="row fav-row">
+        <button class="btn acc" id="modal-fav">☆ お気に入り</button>
+        <span class="count" id="modal-favcount"></span>
       </div>
-      <div class="field">
-        <label>詳しい内容（任意）</label>
-        <textarea id="r-detail" placeholder="気になる点を書いてね"></textarea>
-      </div>
-      <button class="btn danger" type="submit">通報する</button>
-      <p class="msg" id="r-msg"></p>
-    </form>
+      <h2 class="sec">この投稿を通報する</h2>
+      <form id="report-form">
+        <div class="field">
+          <label>理由</label>
+          <select id="r-reason">
+            <option>スパム・宣伝</option><option>不適切な内容</option>
+            <option>著作権が心配</option><option>その他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>詳しい内容（任意）</label>
+          <textarea id="r-detail" placeholder="気になる点を書いてね"></textarea>
+        </div>
+        <button class="btn danger block" type="submit">通報する</button>
+        <p class="msg" id="r-msg"></p>
+      </form>
+    </div>
   </div>
 </div>
 <script>
@@ -842,6 +922,103 @@ loadAll().catch(err=>{
   $("#grid-empty").style.display="block";
   $("#grid-empty").textContent = "データの読み込みに失敗しました。通信環境を確認して、ページを再読み込みしてね。";
 });
+</script>
+<script>
+/* ================= UI補助（Figmaデザイン用：見た目の切替のみ） =================
+   既存の画面遷移・データ処理には触らず、ヘッダー表示と
+   セレクト→チップ化の見た目だけを担当します。 */
+(function(){
+  var TITLES = { home:"ミーム検索", post:"ミームを投稿", tag:"新しいタグを作成", mypage:"マイページ" };
+  var backBtn = document.getElementById("app-back");
+  var titleEl = document.getElementById("app-title");
+  var bellEl  = document.getElementById("app-bell");
+  var favBtn  = document.getElementById("app-fav");
+  var modalBg = document.getElementById("modal-bg");
+  var favTab  = document.getElementById("tab-fav");
+  var currentView = "home", modalOpen = false;
+
+  function favOnlyOn(){ return typeof state !== "undefined" && !!state.favOnly; }
+
+  function paintHeader(){
+    if(modalOpen){
+      titleEl.textContent = "ミーム詳細";
+      backBtn.hidden = false; bellEl.style.display = "none"; favBtn.hidden = false;
+      return;
+    }
+    titleEl.textContent = TITLES[currentView] || "ミーム検索";
+    backBtn.hidden = (currentView === "home");
+    bellEl.style.display = (currentView === "home") ? "" : "none";
+    favBtn.hidden = true;
+  }
+  function syncFavTab(){
+    var on = (currentView === "home" && favOnlyOn());
+    favTab.classList.toggle("on", on);
+    if(on) document.querySelectorAll(".nav-btn").forEach(function(b){ b.classList.remove("on"); });
+  }
+  document.querySelectorAll("[data-nav]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var v = el.dataset.nav; if(!v) return;
+      if(v === "home" && currentView === "home" && favOnlyOn()){
+        document.getElementById("fav-only-btn").click(); // お気に入りだけ表示を解除
+      }
+      currentView = v; paintHeader(); syncFavTab();
+    });
+  });
+  favTab.addEventListener("click", function(){
+    document.querySelector('.nav-btn[data-nav="home"]').click();
+    if(!favOnlyOn()) document.getElementById("fav-only-btn").click();
+    currentView = "home"; paintHeader(); syncFavTab();
+  });
+  document.getElementById("fav-only-btn").addEventListener("click", function(){
+    setTimeout(syncFavTab, 0);
+  });
+  backBtn.addEventListener("click", function(){
+    if(modalOpen){ document.getElementById("modal-close").click(); return; }
+    document.querySelector('.nav-btn[data-nav="home"]').click();
+  });
+  favBtn.addEventListener("click", function(){
+    document.getElementById("modal-fav").click();
+  });
+  new MutationObserver(function(){
+    modalOpen = modalBg.classList.contains("on"); paintHeader();
+  }).observe(modalBg, { attributes:true, attributeFilter:["class"] });
+
+  /* セレクトをFigma風チップに変換（実体のselectは残し、changeをそのまま発火） */
+  function chipSync(selId, boxId, labels){
+    var sel = document.getElementById(selId), box = document.getElementById(boxId);
+    if(!sel || !box) return null;
+    function paint(){
+      box.innerHTML = "";
+      Array.prototype.forEach.call(sel.options, function(op){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (sel.value === op.value ? " on" : "");
+        b.textContent = (labels && labels[op.value]) || op.textContent;
+        b.addEventListener("click", function(){
+          if(sel.value !== op.value){
+            sel.value = op.value;
+            sel.dispatchEvent(new Event("change"));
+          }
+          paint();
+        });
+        box.appendChild(b);
+      });
+    }
+    sel.classList.add("sr-select");
+    paint();
+    return paint;
+  }
+  chipSync("media-sel", "media-chips");
+  chipSync("sort-sel", "sort-chips");
+  var repaintType = chipSync("p-type", "p-type-chips");
+  var CAT_SHORT = { "作品・ジャンル":"作品", "人物・キャラクター":"人物", "感情・表情":"感情", "状況・用途":"状況", "セリフ・構文":"セリフ", "その他":"その他" };
+  chipSync("p-tag-cat", "p-tag-cat-chips", CAT_SHORT);
+  chipSync("t-cat", "t-cat-chips");
+  /* ファイル選択時に種類が自動で変わったら、チップ表示も追随させる */
+  var pv = document.getElementById("p-preview");
+  if(pv && repaintType) new MutationObserver(repaintType).observe(pv, { childList:true });
+  paintHeader();
+})();
 </script>
 </body>
 </html>
