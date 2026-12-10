@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ミーム検索アプリ｜あの画像、すぐ見つかる。</title>
+<title>ミーム検索</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -19,40 +19,35 @@ header#appbar{position:sticky;top:0;z-index:45;background:var(--main);color:#fff
 #app-back[hidden]{display:none}
 #app-back svg{width:26px;height:26px}
 .app-title{font-weight:800;font-size:17px;letter-spacing:.02em;flex:1;white-space:nowrap;overflow:hidden;cursor:pointer}
-.app-action{flex:none;display:flex;align-items:center}
+.app-action{flex:none;display:flex;align-items:center;min-width:40px;justify-content:flex-end}
 #app-bell{display:flex;color:#fff}
 #app-bell svg{width:22px;height:22px}
 #app-fav{background:none;border:none;color:#fff;width:40px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #app-fav[hidden]{display:none}
 #app-fav svg{width:23px;height:23px}
 main{padding:14px 16px 118px}
-/* ===== キャッチコピー ===== */
-.catch{padding:4px 2px 12px}
-.catch h1{font-size:21px;font-weight:900;line-height:1.35}
-.catch h1 em{font-style:normal;color:var(--main-d)}
-.catch p{color:var(--sub);margin-top:5px;font-size:12.5px;line-height:1.7}
 /* ===== 検索バー（Figma: グレー #f4f4f2 のピル） ===== */
-.searchbox{display:flex;align-items:center;gap:8px;background:var(--gray);border-radius:999px;padding:6px 6px 6px 14px}
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--gray);border-radius:999px;padding:0 16px;min-height:40px}
 .searchbox svg{width:18px;height:18px;color:var(--sub);flex:none}
-.searchbox input{flex:1;border:none;background:transparent;outline:none;font-size:14px;font-family:inherit;min-width:0;color:var(--ink)}
+.searchbox input{flex:1;border:none;background:transparent;outline:none;font-size:15px;font-family:inherit;min-width:0;color:var(--ink)}
 .searchbox input::placeholder{color:#9e9ea6}
 #kw-btn{background:var(--ink);color:#fff;border:none;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer;flex:none}
 /* ===== 見出し ===== */
-h2.sec{font-size:16px;font-weight:900;margin:22px 0 10px;color:var(--ink)}
+h2.sec{font-size:17px;font-weight:700;letter-spacing:.02em;margin:22px 0 10px;color:var(--ink)}
 .sec-row{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}
 .sec-row h2.sec{margin:0}
-.link-btn{background:none;border:none;color:var(--main-d);font-weight:700;font-size:13px;cursor:pointer;padding:2px 0}
+.link-btn{background:none;border:none;color:var(--main);font-weight:400;font-size:13px;cursor:pointer;padding:2px 0}
 /* ===== チップ（Figma: 白＋1px #dddde1、選択中は #FBDE71） ===== */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;justify-content:center;min-height:32px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
-.chip.on{background:var(--accent);border-color:var(--accent);font-weight:700}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:30px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 16px;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1.3}
+.chip.on{background:var(--accent);border-color:var(--accent);font-weight:500}
 .chip.muted{opacity:.45}
-.cat-label{font-size:13px;font-weight:800;color:var(--main);margin:14px 0 8px}
+.cat-label{font-size:13px;font-weight:700;color:var(--main);margin:14px 0 8px}
 .pill{display:inline-block;background:var(--accent);border-radius:999px;font-size:13px;font-weight:700;padding:5px 12px;margin:0 4px 4px 0}
 .sr-select{display:none!important}
 select.pill-select{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink)}
 /* ===== ボタン（Figma: Primaryは黒・角丸8px） ===== */
-.btn{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:13px 20px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap;display:inline-block;text-align:center}
+.btn{background:#2a2a30;color:#fff;border:none;border-radius:8px;padding:13px 20px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap;display:inline-block;text-align:center}
 .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .btn.acc{background:var(--accent);color:var(--ink)}
 .btn.danger{background:var(--danger);color:#fff}
@@ -79,13 +74,13 @@ select.pill-select{border:1px solid var(--line);background:#fff;border-radius:99
 .card .tags{margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 6px}
 .card .tags span{background:none;border-radius:0;font-size:11.5px;font-weight:700;padding:0;color:var(--main-d)}
 .card .tags span::before{content:"#"}
-.card .meta{margin-top:6px;font-size:11px;color:var(--sub);display:flex;justify-content:space-between}
+.card .meta{display:none}
 .empty{text-align:center;color:var(--sub);padding:36px 10px;font-weight:700;line-height:1.9;font-size:13px}
 .view{display:none}.view.on{display:block}
 /* ===== フォーム（Figma 08/10） ===== */
 form .field{margin-bottom:16px}
-form label{display:block;font-weight:800;font-size:14px;margin-bottom:8px}
-form input[type=text],form textarea,form select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+form label{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+form input[type=text],form textarea,form select{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
 form textarea{min-height:74px;resize:vertical}
 form input[type=text]::placeholder,form textarea::placeholder{color:#9e9ea6}
 .hint{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.7}
@@ -105,7 +100,7 @@ form input[type=text]::placeholder,form textarea::placeholder{color:#9e9ea6}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;line-height:1.9}
 /* ===== 下部タブバー（Figma: 白・上罫線、選択中は #FBDE71 の角丸） ===== */
 #tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#fff;box-shadow:0 -1px 0 rgba(0,0,0,.06);display:flex;justify-content:space-between;padding:6px 12px calc(8px + env(safe-area-inset-bottom));z-index:50}
-.tab{width:76px;height:54px;border:none;background:transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#8a8a93;cursor:pointer}
+.tab{width:72px;height:54px;border:none;background:transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#8a8a93;cursor:pointer}
 .tab svg{width:24px;height:24px}
 .tab.on{background:var(--accent);color:var(--ink)}
 /* ===== 詳細（Figma 07: フル画面シート） ===== */
@@ -120,10 +115,39 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;l
 #modal-media .ph{min-height:230px;background:var(--gray);display:flex;align-items:center;justify-content:center;color:#9e9ea6;font-weight:700;font-size:13px}
 #modal-media img,#modal-media video{width:100%;display:block;background:var(--gray)}
 .modal-body{padding:16px 16px 40px}
-.modal h3{font-size:20px;font-weight:900;margin:2px 0 10px;word-break:break-word;line-height:1.4}
+.modal h3{font-size:22px;font-weight:900;margin:2px 0 10px;word-break:break-word;line-height:1.4}
 .memo{background:transparent;border-top:1px solid var(--line);border-radius:0;padding:12px 0 2px;font-size:13.5px;margin-top:12px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
 .memo b{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}
 .fav-row{margin-top:18px}
+
+/* ===== Figma寄せ追加分（v3） ===== */
+header#appbar.home{height:64px}
+header#appbar.home .app-title{font-size:22px}
+header#appbar.sub .app-title{text-align:center;font-size:17px}
+#kw-btn{display:none}
+#combo-go{height:44px;margin-top:14px}
+#selected-chips .pill{cursor:pointer}
+#selected-chips .pill::after{content:" \00d7";font-weight:400}
+.card .src{margin-top:5px;font-size:11px;color:var(--sub);line-height:1.5;word-break:break-word}
+.qbar{cursor:pointer}
+.qbar span{flex:1;font-size:15px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-results #related-box h2.sec{font-size:13px;color:var(--sub);margin:12px 0 6px}
+#modal-media{position:relative}
+.modal-type{font-size:11px;font-weight:800;color:var(--main);letter-spacing:.04em}
+#modal-cats{font-size:13px;color:var(--sub);margin-top:2px}
+#modal-related{font-size:11px;color:var(--sub);margin-top:14px;line-height:1.7}
+.fav-row{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.fav-row .btn{flex:1;height:44px;padding:0 12px}
+.fav-row .count{width:100%}
+.btn-row{display:flex;gap:12px}
+.btn-row .btn{flex:1;height:44px;padding:0 12px}
+#p-submit{height:36px;padding:0 20px;font-size:14px}
+.upload-box{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#t-related-chips .chip.on::after{content:" \00d7"}
+.ts-suggest{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden}
+.ts-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 14px;background:none;border:none;border-bottom:1px solid #eee;font-size:14px;cursor:pointer;font-family:inherit;text-align:left;color:var(--ink)}
+.ts-row:last-child{border-bottom:none}
+.ts-row span{color:var(--sub);font-size:12px;flex:none}
 </style>
 </head>
 <body>
@@ -139,16 +163,11 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;l
 <main>
   <!-- ============ HOME（Figma 05＋09＋06） ============ -->
   <section id="view-home" class="view on">
-    <div class="catch">
-      <h1>あの画像、<em>すぐ見つかる。</em></h1>
-      <p>タグを重ねて、ネットミームを細かく検索できるアプリです。</p>
-    </div>
     <div class="searchbox">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
       <input type="text" id="kw" placeholder="タグ・キーワードで検索">
       <button id="kw-btn">検索</button>
     </div>
-    <p class="hint">検索例：[作品名〇〇] × [感情〇〇] × [シチュエーション〇〇]</p>
     <div class="chips" id="media-chips" style="margin-top:12px"></div>
     <select id="media-sel" class="pill-select" style="margin-top:12px">
       <option value="all">すべて</option>
@@ -158,29 +177,43 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;l
     </select>
     <div class="sec-row">
       <h2 class="sec">カテゴリ別に探す</h2>
-      <button class="link-btn" data-nav="tag">＋ 新規作成</button>
+      <button class="link-btn" data-nav="tagsearch">すべて見る</button>
     </div>
     <div id="tag-groups"></div>
-    <h2 class="sec">タグを組み合わせて検索</h2>
+    <div class="sec-row">
+      <h2 class="sec">タグを組み合わせて検索</h2>
+      <button class="link-btn" data-nav="tag">＋ 新規作成</button>
+    </div>
     <div class="selected-bar" id="selected-bar" style="display:none">
       <b>選択中のタグ（すべて含む素材を優先）：</b>
       <span id="selected-chips"></span>
       <button class="btn small ghost" id="clear-tags">クリア</button>
     </div>
-    <p class="hint">タグをタップすると組み合わせ条件に追加されます。タグを追加・削除すると検索条件が変わります。</p>
-    <div id="related-box"></div>
-    <div class="res-head">
-      <span class="count" id="result-count"></span>
-      <span class="note">Pinterest風グリッド</span>
+    <p class="hint">タグをタップすると組み合わせ条件に追加されます。</p>
+    <button class="btn block" id="combo-go" data-nav="results">この条件で検索</button>
+  </section>
+
+  <!-- ============ RESULTS（Figma 06） ============ -->
+  <section id="view-results" class="view">
+    <div class="searchbox qbar" id="qbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <span id="qbar-text">すべてのミーム</span>
     </div>
+    <div class="chips" id="media-chips-r" style="margin-top:12px"></div>
     <div class="toolbar">
       <div class="chips" id="sort-chips"></div>
       <select id="sort-sel" class="pill-select">
         <option value="new">新着順</option>
         <option value="pop">人気順</option>
       </select>
+      <button class="chip" id="edit-tags-btn" data-nav="tagsearch">タグを編集</button>
       <button class="btn small ghost" id="fav-only-btn">お気に入りだけ</button>
     </div>
+    <div class="res-head">
+      <span class="count" id="result-count"></span>
+      <span class="note">Pinterest風グリッド</span>
+    </div>
+    <div id="related-box"></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="grid-empty" style="display:none">まだ投稿がありません。<br>「投稿する」から最初の1件を投稿してみてね。</div>
   </section>
@@ -192,12 +225,11 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;l
         <label>画像・GIFを投稿</label>
         <div class="upload-box">
           <input type="file" id="p-file" accept="image/*,video/*">
-          <p class="hint">タップして画像・GIFを選ぶと、自動でアップロードされます。GIFは画像として選んでください（種類でGIFを選ぶとGIFバッジが付きます）。</p>
+          <p class="hint">タップして画像・GIFを選ぶ（選ぶと自動でアップロードされます。種類でGIFを選ぶとGIFバッジが付きます）</p>
         </div>
         <div id="p-preview" style="margin-top:8px"></div>
       </div>
       <div class="field">
-        <label>種類</label>
         <div class="chips" id="p-type-chips"></div>
         <select id="p-type" class="pill-select">
           <option value="image">画像</option>
@@ -220,21 +252,18 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;l
       </div>
       <div class="field">
         <label>タグ（自由に作成・追加できます）</label>
-        <input type="text" id="p-tag-input" placeholder="新しいタグを入力して追加（例：怒り）" autocomplete="off">
+        <div class="chips" id="p-tag-chips"></div>
+        <input type="text" id="p-tag-input" placeholder="新しいタグを入力して追加（例：怒り）" autocomplete="off" style="margin-top:8px">
         <div class="suggest" id="p-tag-suggest"></div>
         <div class="row" style="margin-top:8px">
           <button type="button" class="btn small acc" id="p-tag-add">この名前で新規タグを追加</button>
         </div>
-        <p class="hint">候補に出たタグはタップで追加できます。同じタグは重複して追加できません。</p>
-        <div class="chips" id="p-tag-chips" style="margin-top:8px"></div>
+        <p class="hint">候補に出たタグはタップで追加。同じタグは重複して追加できません。</p>
       </div>
       <div class="field">
-        <label>出典メモ（どこから来た画像か）</label>
+        <label>出典・構文メモ</label>
         <input type="text" id="p-source" placeholder="例：[作品名〇〇]の第1話より">
-      </div>
-      <div class="field">
-        <label>構文メモ（どう使われるか）</label>
-        <textarea id="p-phrase" placeholder="例：圧が強い場面で使う など"></textarea>
+        <textarea id="p-phrase" placeholder="構文：怒りを誇張するときに使う" style="margin-top:8px;min-height:44px"></textarea>
       </div>
       <button class="btn block" type="submit" id="p-submit">投稿する</button>
       <p class="msg" id="p-msg"></p>
@@ -263,11 +292,28 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;l
         <div class="chips" id="t-related-chips"></div>
         <p class="hint">例：怒り に対して 激怒・ブチギレ など。関連づけは両方向に保存されます。既存タグを選ぶと、タグの乱立を防げます。</p>
       </div>
-      <button class="btn block" type="submit">タグを作成</button>
+      <div class="btn-row"><button type="button" class="btn ghost" data-nav="home">キャンセル</button><button class="btn" type="submit">作成して追加</button></div>
       <p class="msg" id="t-msg"></p>
     </form>
+    <p class="hint" style="margin-top:12px">既存タグを選ぶと、タグの乱立を防げます<br>タグは投稿素材に紐づき、検索結果に反映されます</p>
     <h2 class="sec">タグ一覧</h2>
     <div id="tag-list"></div>
+  </section>
+
+  <!-- ============ TAG SEARCH（Figma 09） ============ -->
+  <section id="view-tagsearch" class="view">
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      <input type="text" id="ts-kw" placeholder="タグを入力（例：怒）" autocomplete="off">
+    </div>
+    <div id="ts-suggest" class="ts-suggest" style="display:none"></div>
+    <h2 class="sec">選択中のタグ（すべて含む素材を優先）</h2>
+    <div class="chips" id="ts-selected"></div>
+    <h2 class="sec">カテゴリ別に表示</h2>
+    <div id="ts-groups"></div>
+    <p class="hint" id="ts-related" style="margin-top:14px"></p>
+    <button class="btn block" data-nav="results" style="height:44px;margin-top:16px">この条件で検索</button>
+    <p class="hint" style="text-align:center;margin-top:10px">タグを追加・削除すると検索条件が変わります</p>
   </section>
 
   <!-- ============ MYPAGE（Figmaの意匠に合わせて構成） ============ -->
@@ -317,12 +363,16 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;l
     </div>
     <div id="modal-media"></div>
     <div class="modal-body">
+      <div id="modal-type" class="modal-type"></div>
       <h3 id="modal-title"></h3>
-      <div class="chips" id="modal-tags"></div>
+      <div id="modal-cats"></div>
+      <div class="chips" id="modal-tags" style="margin-top:12px"></div>
       <div class="memo" id="modal-source" style="display:none"></div>
       <div class="memo" id="modal-phrase" style="display:none"></div>
+      <div id="modal-related"></div>
       <div class="row fav-row">
-        <button class="btn acc" id="modal-fav">☆ お気に入り</button>
+        <button class="btn" id="modal-fav">☆ お気に入り</button>
+        <button class="btn ghost" id="modal-copy" type="button">コピー</button>
         <span class="count" id="modal-favcount"></span>
       </div>
       <h2 class="sec">この投稿を通報する</h2>
@@ -924,11 +974,14 @@ loadAll().catch(err=>{
 });
 </script>
 <script>
-/* ================= UI補助（Figmaデザイン用：見た目の切替のみ） =================
-   既存の画面遷移・データ処理には触らず、ヘッダー表示と
-   セレクト→チップ化の見た目だけを担当します。 */
+/* ================= UI補助（Figmaデザイン用） =================
+   画面遷移・データ処理の本体（上のスクリプト）には触らず、
+   ヘッダー表示、セレクト→チップ化、そして Figma 06（検索結果を
+   独立画面に）/ 07（詳細の情報構成）/ 09（タグ検索の独立画面）の
+   構造に近づけるための表示補助だけを担当します。 */
 (function(){
-  var TITLES = { home:"ミーム検索", post:"ミームを投稿", tag:"新しいタグを作成", mypage:"マイページ" };
+  var TITLES = { home:"ミーム検索", post:"ミームを投稿", tag:"新しいタグを作成", mypage:"マイページ", results:"検索結果", tagsearch:"タグで探す" };
+  var header  = document.getElementById("appbar");
   var backBtn = document.getElementById("app-back");
   var titleEl = document.getElementById("app-title");
   var bellEl  = document.getElementById("app-bell");
@@ -942,32 +995,46 @@ loadAll().catch(err=>{
   function paintHeader(){
     if(modalOpen){
       titleEl.textContent = "ミーム詳細";
+      header.classList.remove("home"); header.classList.add("sub");
       backBtn.hidden = false; bellEl.style.display = "none"; favBtn.hidden = false;
       return;
     }
     titleEl.textContent = TITLES[currentView] || "ミーム検索";
+    header.classList.toggle("home", currentView === "home");
+    header.classList.toggle("sub", currentView !== "home");
     backBtn.hidden = (currentView === "home");
     bellEl.style.display = (currentView === "home") ? "" : "none";
     favBtn.hidden = true;
   }
-  function syncFavTab(){
-    var on = (currentView === "home" && favOnlyOn());
-    favTab.classList.toggle("on", on);
-    if(on) document.querySelectorAll(".nav-btn").forEach(function(b){ b.classList.remove("on"); });
+  function syncFavTab(){ favTab.classList.toggle("on", favOnlyOn()); }
+  function updateQbar(){
+    var el = document.getElementById("qbar-text"); if(!el) return;
+    var names = [];
+    if(typeof state !== "undefined") state.selected.forEach(function(id){ var t = state.tagById.get(id); if(t) names.push(t.name); });
+    var kw = document.getElementById("kw").value.trim();
+    el.textContent = names.length ? names.join(" × ") : (kw || "すべてのミーム");
+  }
+  function goResults(){
+    show("results"); currentView = "results"; paintHeader(); syncFavTab(); updateQbar();
+  }
+  function goTagSearch(){
+    show("tagsearch"); currentView = "tagsearch"; paintHeader(); syncFavTab(); paintTs();
   }
   document.querySelectorAll("[data-nav]").forEach(function(el){
     el.addEventListener("click", function(){
       var v = el.dataset.nav; if(!v) return;
-      if(v === "home" && currentView === "home" && favOnlyOn()){
+      if(v === "home" && favOnlyOn() && (el.classList.contains("nav-btn") || el.id === "app-title")){
         document.getElementById("fav-only-btn").click(); // お気に入りだけ表示を解除
       }
       currentView = v; paintHeader(); syncFavTab();
+      if(v === "results") updateQbar();
+      if(v === "tagsearch") paintTs();
     });
   });
   favTab.addEventListener("click", function(){
     document.querySelector('.nav-btn[data-nav="home"]').click();
     if(!favOnlyOn()) document.getElementById("fav-only-btn").click();
-    currentView = "home"; paintHeader(); syncFavTab();
+    goResults();
   });
   document.getElementById("fav-only-btn").addEventListener("click", function(){
     setTimeout(syncFavTab, 0);
@@ -980,10 +1047,20 @@ loadAll().catch(err=>{
     document.getElementById("modal-fav").click();
   });
   new MutationObserver(function(){
-    modalOpen = modalBg.classList.contains("on"); paintHeader();
+    var was = modalOpen;
+    modalOpen = modalBg.classList.contains("on");
+    if(modalOpen && !was) fillDetail();
+    paintHeader();
   }).observe(modalBg, { attributes:true, attributeFilter:["class"] });
 
-  /* セレクトをFigma風チップに変換（実体のselectは残し、changeをそのまま発火） */
+  /* ===== 検索実行 → 06 検索結果画面へ ===== */
+  document.getElementById("kw-btn").addEventListener("click", function(){ setTimeout(goResults, 0); });
+  document.getElementById("kw").addEventListener("keydown", function(e){
+    if(e.key === "Enter") setTimeout(goResults, 0);
+  });
+  document.getElementById("qbar").addEventListener("click", goTagSearch);
+
+  /* ===== セレクトをFigma風チップに変換（実体のselectは残し、changeをそのまま発火） ===== */
   function chipSync(selId, boxId, labels){
     var sel = document.getElementById(selId), box = document.getElementById(boxId);
     if(!sel || !box) return null;
@@ -1008,15 +1085,221 @@ loadAll().catch(err=>{
     paint();
     return paint;
   }
-  chipSync("media-sel", "media-chips");
+  var paintMediaHome = chipSync("media-sel", "media-chips");
+  var paintMediaRes  = chipSync("media-sel", "media-chips-r");
+  document.getElementById("media-sel").addEventListener("change", function(){
+    if(paintMediaHome) paintMediaHome();
+    if(paintMediaRes) paintMediaRes();
+  });
   chipSync("sort-sel", "sort-chips");
   var repaintType = chipSync("p-type", "p-type-chips");
   var CAT_SHORT = { "作品・ジャンル":"作品", "人物・キャラクター":"人物", "感情・表情":"感情", "状況・用途":"状況", "セリフ・構文":"セリフ", "その他":"その他" };
   chipSync("p-tag-cat", "p-tag-cat-chips", CAT_SHORT);
-  chipSync("t-cat", "t-cat-chips");
+  var CAT10 = { "作品・ジャンル":"作品・ジャンル", "人物・キャラクター":"人物・キャラ", "感情・表情":"感情・表情", "状況・用途":"状況・用途", "セリフ・構文":"セリフ・構文", "その他":"その他" };
+  chipSync("t-cat", "t-cat-chips", CAT10);
   /* ファイル選択時に種類が自動で変わったら、チップ表示も追随させる */
   var pv = document.getElementById("p-preview");
   if(pv && repaintType) new MutationObserver(repaintType).observe(pv, { childList:true });
+
+  /* ===== ホーム：選択中タグのピルをタップで外せるように（Figma 05 の × 相当） ===== */
+  document.getElementById("selected-chips").addEventListener("click", function(e){
+    var pill = (e.target && e.target.closest) ? e.target.closest(".pill") : null;
+    if(!pill || typeof state === "undefined") return;
+    var t = state.tagByName.get(pill.textContent.trim());
+    if(t && state.selected.has(t.id)){
+      state.selected.delete(t.id);
+      renderTagGroups(); renderSelected(); renderGrid();
+    }
+  });
+
+  /* ===== 06：カードに Figma 通りの「出典：…／構文：…」行を補う ===== */
+  function paintCardSrc(){
+    if(typeof state === "undefined") return;
+    document.querySelectorAll("#grid .card").forEach(function(card){
+      if(card.querySelector(".src")) return;
+      var p = null;
+      state.allPosts.forEach(function(x){ if(x.id === card.dataset.open) p = x; });
+      if(!p) return;
+      var div = document.createElement("div");
+      div.className = "src";
+      div.textContent = p.source_memo ? "出典：" + p.source_memo : (p.phrase_memo ? "構文：" + p.phrase_memo : "出典：詳細不明");
+      var body = card.querySelector(".body");
+      if(body) body.appendChild(div);
+    });
+  }
+  new MutationObserver(paintCardSrc).observe(document.getElementById("grid"), { childList:true });
+
+  /* ===== 07：詳細の情報構成を Figma に寄せる ===== */
+  function fillDetail(){
+    try{
+      var p = (typeof state !== "undefined") ? state.currentPost : null;
+      if(!p) return;
+      var tags = [];
+      state.tagsOfPost(p.id).forEach(function(id){ var t = state.tagById.get(id); if(t) tags.push(t); });
+      document.getElementById("modal-type").textContent =
+        p.media_type === "gif" ? "GIF" : (p.media_type === "video" ? "動画" : "画像");
+      var cats = [];
+      tags.forEach(function(t){ if(cats.indexOf(t.category) < 0) cats.push(t.category); });
+      document.getElementById("modal-cats").textContent = cats.join("／");
+      document.querySelectorAll("#modal-tags .chip").forEach(function(chip){
+        var t = state.tagById.get(chip.dataset.mtag);
+        if(t) chip.textContent = t.name;
+      });
+      var add = document.createElement("button");
+      add.type = "button"; add.className = "chip"; add.textContent = "＋ タグ追加";
+      add.addEventListener("click", function(){
+        document.getElementById("modal-close").click();
+        setTimeout(goTagSearch, 0);
+      });
+      document.getElementById("modal-tags").appendChild(add);
+      var srcB = document.querySelector("#modal-source b"); if(srcB) srcB.textContent = "出典・元ネタ";
+      var phrB = document.querySelector("#modal-phrase b"); if(phrB) phrB.textContent = "構文・使われる文脈";
+      var rel = [];
+      tags.forEach(function(t){
+        var s = state.related.get(t.id);
+        if(s) s.forEach(function(rid){ var rt = state.tagById.get(rid); if(rt && rel.indexOf(rt.name) < 0) rel.push(rt.name); });
+      });
+      document.getElementById("modal-related").textContent = rel.length ? "関連タグ：" + rel.join("・") : "";
+      var media = document.getElementById("modal-media");
+      if((p.media_type === "gif" || p.media_type === "video") && !media.querySelector(".badge")){
+        var b = document.createElement("span");
+        b.className = "badge"; b.textContent = p.media_type === "gif" ? "GIF" : "動画";
+        media.appendChild(b);
+      }
+    }catch(err){ console.error(err); }
+  }
+  document.getElementById("modal-copy").addEventListener("click", function(){
+    var p = (typeof state !== "undefined") ? state.currentPost : null;
+    if(!p) return;
+    var lines = [p.title];
+    if(p.source_memo) lines.push("出典：" + p.source_memo);
+    if(p.phrase_memo) lines.push("構文：" + p.phrase_memo);
+    var btn = this;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lines.join("\n")).then(function(){
+        btn.textContent = "コピーしました";
+        setTimeout(function(){ btn.textContent = "コピー"; }, 1500);
+      }).catch(function(){});
+    }
+  });
+
+  /* ===== 09：タグ検索画面 ===== */
+  function addSelected(id){
+    if(typeof state === "undefined" || state.selected.has(id)) return;
+    state.selected.add(id);
+    renderTagGroups(); renderSelected(); renderGrid(); paintTs();
+  }
+  function removeSelected(id){
+    if(typeof state === "undefined" || !state.selected.has(id)) return;
+    state.selected.delete(id);
+    renderTagGroups(); renderSelected(); renderGrid(); paintTs();
+  }
+  function paintTsSelected(){
+    var box = document.getElementById("ts-selected"); if(!box) return;
+    if(typeof state === "undefined" || !state.selected.size){
+      box.innerHTML = '<span class="hint">まだ選ばれていません。下のカテゴリや上の検索から追加してね。</span>';
+      return;
+    }
+    box.innerHTML = "";
+    state.selected.forEach(function(id){
+      var t = state.tagById.get(id); if(!t) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip on"; b.textContent = t.name + " ×";
+      b.addEventListener("click", function(){ removeSelected(id); });
+      box.appendChild(b);
+    });
+  }
+  function paintTsGroups(){
+    var box = document.getElementById("ts-groups"); if(!box) return;
+    box.innerHTML = "";
+    if(typeof state === "undefined") return;
+    CATEGORIES.forEach(function(cat){
+      var ts = state.tags.filter(function(t){ return t.category === cat; });
+      if(!ts.length) return;
+      var label = document.createElement("div"); label.className = "cat-label"; label.textContent = cat; box.appendChild(label);
+      var wrap = document.createElement("div"); wrap.className = "chips";
+      ts.forEach(function(t){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (state.selected.has(t.id) ? " on" : "") + (state.muted.has(t.id) ? " muted" : "");
+        b.textContent = t.name;
+        b.addEventListener("click", function(){
+          if(state.selected.has(t.id)) removeSelected(t.id); else addSelected(t.id);
+        });
+        wrap.appendChild(b);
+      });
+      box.appendChild(wrap);
+    });
+    if(!state.tags.length) box.innerHTML = '<p class="hint">まだタグがありません。「タグ作成」から作れます。</p>';
+  }
+  function paintTsRelated(){
+    var el = document.getElementById("ts-related"); if(!el) return;
+    var text = "";
+    if(typeof state !== "undefined"){
+      state.selected.forEach(function(id){
+        if(text) return;
+        var s = state.related.get(id);
+        if(s && s.size){
+          var t = state.tagById.get(id);
+          var names = [];
+          s.forEach(function(rid){ var rt = state.tagById.get(rid); if(rt) names.push(rt.name); });
+          if(t && names.length) text = "関連タグの提案：" + t.name + " → " + names.join("・");
+        }
+      });
+    }
+    el.textContent = text;
+  }
+  function paintTs(){ paintTsSelected(); paintTsGroups(); paintTsRelated(); }
+  new MutationObserver(function(){ paintTs(); }).observe(document.getElementById("tag-groups"), { childList:true });
+  var tsKw = document.getElementById("ts-kw");
+  function tsRow(name, meta, onClick){
+    var r = document.createElement("button");
+    r.type = "button"; r.className = "ts-row";
+    var n = document.createElement("span");
+    n.style.cssText = "color:var(--ink);font-size:14px;flex:none";
+    n.textContent = name;
+    r.appendChild(n);
+    if(meta){
+      var m = document.createElement("span"); m.textContent = meta; r.appendChild(m);
+    }
+    r.addEventListener("click", onClick);
+    return r;
+  }
+  tsKw.addEventListener("input", function(){
+    var q = tsKw.value.trim();
+    var box = document.getElementById("ts-suggest");
+    if(!q || typeof state === "undefined"){ box.style.display = "none"; box.innerHTML = ""; return; }
+    var matches = state.tags.filter(function(t){ return t.name.includes(q); }).slice(0, 6);
+    var rels = [];
+    matches.forEach(function(t){
+      var s = state.related.get(t.id);
+      if(s) s.forEach(function(rid){
+        var rt = state.tagById.get(rid);
+        if(rt && rels.indexOf(rt) < 0 && matches.indexOf(rt) < 0) rels.push(rt);
+      });
+    });
+    rels = rels.slice(0, 6);
+    var exact = state.tagByName.has(q);
+    box.innerHTML = "";
+    matches.forEach(function(t){
+      box.appendChild(tsRow(t.name, "既存タグ・" + t.category, function(){ addSelected(t.id); }));
+    });
+    rels.forEach(function(t){
+      box.appendChild(tsRow(t.name, "関連タグ", function(){ addSelected(t.id); }));
+    });
+    if(!exact){
+      box.appendChild(tsRow("＋『" + q + "』を新規作成", "", function(){
+        show("tag"); currentView = "tag"; paintHeader(); syncFavTab();
+        var nameEl = document.getElementById("t-name");
+        nameEl.value = q;
+        nameEl.dispatchEvent(new Event("input"));
+        box.style.display = "none";
+      }));
+    }
+    box.style.display = box.children.length ? "block" : "none";
+  });
+
+  paintTs();
   paintHeader();
 })();
 </script>
