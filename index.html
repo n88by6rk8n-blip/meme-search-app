@@ -339,12 +339,27 @@ header#appbar.sub .app-title{text-align:center;font-size:17px}
       <div class="suggest" id="m-suggest"></div>
       <div class="chips" id="m-chips" style="margin-top:10px"></div>
     </div>
+    <div class="panel">
+      <h2 class="sec">意見・要望</h2>
+      <p class="hint">管理人への意見・要望を書いてください（例：こんなタグ分類が欲しい、など）。送ると管理人に届きます。</p>
+      <form id="feedback-form">
+        <div class="field" style="margin-top:10px">
+          <textarea id="fb-text" placeholder="管理人への意見・要望を書いてください（例：こんなタグ分類が欲しい、など）"></textarea>
+        </div>
+        <button class="btn block" type="submit" id="fb-submit">送信する</button>
+        <p class="msg" id="fb-msg"></p>
+        <p class="hint" id="fb-notready" style="display:none">意見・要望はまだ準備中です。もう少し待ってね。</p>
+      </form>
+    </div>
     <div class="panel" id="admin-panel">
       <h2 class="sec">通報の管理</h2>
       <p class="hint">未対応の通報が3件以上集まった投稿は、自動で非表示になります。</p>
       <div id="report-list" style="margin-top:10px"></div>
       <h2 class="sec" style="margin-top:18px">非表示中の投稿</h2>
       <div id="hidden-list" style="margin-top:10px"></div>
+      <h2 class="sec" style="margin-top:18px">意見・要望の受信箱</h2>
+      <p class="hint">みんなから届いた意見・要望です（管理人の端末だけに表示されます）。</p>
+      <div id="feedback-inbox" style="margin-top:10px"></div>
     </div>
     <div class="panel">
       <h2 class="sec">データのバックアップ</h2>
@@ -998,6 +1013,80 @@ $("#m-add").addEventListener("click", async ()=>{
   await muteTag(t); $("#m-input").value=""; $("#m-suggest").innerHTML="";
 });
 
+/* ================= マイページ：意見・要望 =================
+   全員が管理人へメッセージを送れる。届いたものは管理人の受信箱にだけ出る。
+   feedback テーブルがまだ無い（SQL未実行）場合は、壊さず「準備中」表示にする。 */
+let feedbackSending = false;
+function isFeedbackMissing(err){
+  if(!err) return false;
+  const m = String(err.message || "");
+  return err.code === "PGRST205" || err.code === "42P01" ||
+    (/feedback/i.test(m) && /(does not exist|schema cache|could not find|not found)/i.test(m));
+}
+$("#feedback-form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  if(feedbackSending) return;
+  const msg = $("#fb-msg");
+  const text = $("#fb-text").value.trim();
+  if(!text){ msg.textContent = "意見・要望を入力してから送信してね。"; msg.className = "msg err"; return; }
+  feedbackSending = true;
+  const btn = $("#fb-submit"); btn.disabled = true;
+  msg.textContent = "送信中…"; msg.className = "msg";
+  try{
+    const r = await sb.from("feedback").insert({message: text});
+    if(r.error) throw r.error;
+    $("#fb-text").value = "";
+    msg.textContent = ""; msg.className = "msg";
+    showSuccess("送信しました", "管理人に届きます。ありがとうございます", null);
+    if(IS_ADMIN) renderFeedbackInbox();
+  }catch(err){
+    if(isFeedbackMissing(err)){
+      const n = $("#fb-notready"); if(n) n.style.display = "block";
+      msg.textContent = "意見・要望はまだ準備中です。もう少し待ってね。"; msg.className = "msg";
+    }else{
+      msg.textContent = "送信に失敗しました：" + err.message; msg.className = "msg err";
+    }
+  }
+  feedbackSending = false; btn.disabled = false;
+});
+
+/* 管理人用：意見・要望の受信箱（新しい順） */
+async function renderFeedbackInbox(){
+  /* 管理人でない端末では、意見・要望データを取得も表示もしない */
+  if(!IS_ADMIN) return;
+  const box = document.getElementById("feedback-inbox");
+  if(!box) return;
+  const r = await sb.from("feedback").select("*").order("created_at",{ascending:false});
+  if(r.error){
+    if(isFeedbackMissing(r.error)){
+      box.innerHTML = '<p class="hint">意見・要望の受信箱はまだ準備中です。</p>';
+    }else{
+      box.innerHTML = '<p class="msg err">読み込みに失敗しました：'+esc(r.error.message)+"</p>";
+    }
+    return;
+  }
+  if(!r.data.length){ box.innerHTML = '<p class="hint">意見・要望はまだ届いていません。</p>'; return; }
+  box.innerHTML = r.data.map(f=>{
+    const done = f.status === "対応済み";
+    return '<div class="list-item"><span class="pill'+(done ? "" : " red")+'">'+esc(f.status)+"</span>"+
+      "<br>"+esc(f.message).replace(/\n/g,"<br>")+
+      "<br>"+new Date(f.created_at).toLocaleString("ja-JP")+
+      '<div class="row" style="margin-top:8px">'+
+      (done ? "" : '<button class="btn small" data-fb-done="'+f.id+'">対応済みにする</button>')+
+      '<button class="btn small danger" data-fb-del="'+f.id+'">削除</button>'+
+      "</div></div>";
+  }).join("");
+  box.querySelectorAll("[data-fb-done]").forEach(b=> b.addEventListener("click", async ()=>{
+    await sb.from("feedback").update({status:"対応済み"}).eq("id", b.dataset.fbDone);
+    renderFeedbackInbox();
+  }));
+  box.querySelectorAll("[data-fb-del]").forEach(b=> b.addEventListener("click", async ()=>{
+    if(!confirm("この意見・要望を削除しますか？")) return;
+    await sb.from("feedback").delete().eq("id", b.dataset.fbDel);
+    renderFeedbackInbox();
+  }));
+}
+
 /* ================= マイページ：通報の管理（管理人用） ================= */
 /* 管理人用：現在非表示中の投稿の一覧（自動非表示になった投稿の確認・復帰用） */
 function renderHiddenPosts(){
@@ -1024,6 +1113,7 @@ async function renderReports(){
     if(ap) ap.style.display = "none";
     return;
   }
+  renderFeedbackInbox();
   const box = $("#report-list"); box.innerHTML = "読み込み中…";
   const r = await sb.from("reports").select("*").order("created_at",{ascending:false});
   if(r.error){ box.innerHTML = '<p class="msg err">読み込みに失敗しました：'+esc(r.error.message)+"</p>"; renderHiddenPosts(); return; }
