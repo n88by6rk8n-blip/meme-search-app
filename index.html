@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ミーム検索アプリ｜あの画像、すぐ見つかる。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--main:#3EBAD0;--main-d:#2a9db1;--accent:#FBDE71;--ink:#243b44;--muted:#6b828c;--line:#dcebee;--bg:#fff;--chip:#eef7f9;--danger:#e05656}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:18px;color:var(--main-d);margin-right:auto;cursor:pointer}
+.logo span{background:var(--accent);border-radius:8px;padding:1px 7px;color:var(--ink)}
+nav button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+nav button.on{background:var(--main);border-color:var(--main);color:#fff}
+main{max-width:1080px;margin:0 auto;padding:18px 14px 70px}
+.hero{background:linear-gradient(135deg,#eaf8fa,#fdf6d8);border-radius:20px;padding:26px 20px;text-align:center;margin-bottom:18px}
+.hero h1{font-size:clamp(22px,5vw,34px);font-weight:900}
+.hero h1 em{font-style:normal;color:var(--main-d)}
+.hero p{color:var(--muted);margin-top:8px;font-size:14px}
+.searchbox{display:flex;gap:8px;max-width:640px;margin:16px auto 0}
+.searchbox input{flex:1;border:2px solid var(--line);border-radius:999px;padding:11px 16px;font-size:15px;font-family:inherit;min-width:0}
+.btn{background:var(--main);color:#fff;border:none;border-radius:999px;padding:11px 20px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn.acc{background:var(--accent);color:var(--ink)}
+.btn.ghost{background:#fff;color:var(--main-d);border:2px solid var(--main)}
+.btn.small{padding:6px 13px;font-size:12px}
+.btn.danger{background:var(--danger)}
+.btn:disabled{opacity:.5;cursor:wait}
+h2.sec{font-size:17px;font-weight:900;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+h2.sec::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);box-shadow:0 0 0 2px var(--main)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:2px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+.chip.muted{opacity:.45}
+.cat-label{font-size:12px;font-weight:800;color:var(--main-d);margin:12px 0 6px}
+.selected-bar{background:#fffbe8;border:2px dashed var(--accent);border-radius:14px;padding:10px 12px;margin-top:14px;font-size:13px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.toolbar select{border:2px solid var(--line);border-radius:999px;padding:7px 10px;font-family:inherit;font-weight:700;font-size:13px}
+.count{font-size:13px;color:var(--muted);font-weight:700}
+.grid{columns:2;column-gap:14px}
+@media(min-width:700px){.grid{columns:3}}
+@media(min-width:1000px){.grid{columns:4}}
+.card{break-inside:avoid;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;cursor:pointer}
+.card:hover{border-color:var(--main)}
+.card .ph{background:#eef7f9;min-height:90px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;font-weight:700}
+.card img,.card video{width:100%;display:block}
+.badge{display:inline-block;background:var(--accent);color:var(--ink);font-size:10px;font-weight:900;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.card .body{padding:10px 12px}
+.card .ttl{font-weight:800;font-size:14px;word-break:break-word}
+.card .tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.card .tags span{background:var(--chip);border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px}
+.card .meta{margin-top:7px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.empty{text-align:center;color:var(--muted);padding:36px 10px;font-weight:700;line-height:1.9}
+.view{display:none}.view.on{display:block}
+form .field{margin-bottom:14px}
+form label{display:block;font-weight:800;font-size:13px;margin-bottom:6px}
+form input[type=text],form textarea,form select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff}
+form textarea{min-height:74px;resize:vertical}
+.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.7}
+.warn{background:#fff3f3;border:2px solid #f3c1c1;color:#a33;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin-top:8px;display:none;line-height:1.7}
+.suggest{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.msg{font-size:13px;font-weight:800;margin-top:10px;min-height:20px}
+.msg.ok{color:var(--main-d)}.msg.err{color:var(--danger)}
+.modal-bg{position:fixed;inset:0;background:rgba(20,40,48,.55);z-index:60;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px 10px}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:20px;max-width:640px;width:100%;padding:18px;margin:auto}
+.modal img,.modal video{width:100%;border-radius:14px;background:#eef7f9}
+.modal h3{font-size:19px;font-weight:900;margin:12px 0 6px;word-break:break-word}
+.memo{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:9px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.memo b{color:var(--main-d)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.list-item{border:2px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:10px;font-size:13px;line-height:1.8}
+.list-item .ttl{font-weight:800}
+.pill{display:inline-block;border-radius:999px;font-size:11px;font-weight:800;padding:1px 9px;background:var(--chip)}
+.pill.red{background:#ffe3e3;color:#a33}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px;border-top:2px solid var(--line);line-height:1.9}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" data-nav="home">ミーム検索<span>アプリ</span></div>
+  <nav>
+    <button data-nav="home" class="nav-btn on">ホーム</button>
+    <button data-nav="post" class="nav-btn">投稿する</button>
+    <button data-nav="tag" class="nav-btn">タグ作成</button>
+    <button data-nav="mypage" class="nav-btn">マイページ</button>
+  </nav>
+</header>
+<main>
+  <!-- ============ HOME / SEARCH ============ -->
+  <section id="view-home" class="view on">
+    <div class="hero">
+      <h1>あの画像、<em>すぐ見つかる。</em></h1>
+      <p>タグを重ねて、ネットミームを細かく検索できるアプリです。</p>
+      <div class="searchbox">
+        <input type="text" id="kw" placeholder="キーワードで探す">
+        <button class="btn" id="kw-btn">検索</button>
+      </div>
+      <p class="hint">検索例：[作品名〇〇] × [感情〇〇] × [シチュエーション〇〇]</p>
+    </div>
+    <h2 class="sec">タグで探す（タップで組み合わせ）</h2>
+    <div id="tag-groups"></div>
+    <div class="selected-bar" id="selected-bar" style="display:none">
+      <b>選択中のタグ（すべて含む投稿だけ表示）：</b>
+      <span id="selected-chips"></span>
+      <button class="btn small ghost" id="clear-tags">クリア</button>
+    </div>
+    <div id="related-box"></div>
+    <div class="toolbar">
+      <span class="count" id="result-count"></span>
+      <select id="sort-sel">
+        <option value="new">新着順</option>
+        <option value="pop">人気順（お気に入り数）</option>
+      </select>
+      <select id="media-sel">
+        <option value="all">すべて</option>
+        <option value="image">画像</option>
+        <option value="gif">GIF</option>
+        <option value="video">動画</option>
+      </select>
+      <button class="btn small ghost" id="fav-only-btn">お気に入りだけ</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="grid-empty" style="display:none">まだ投稿がありません。<br>「投稿する」から最初の1件を投稿してみてね。</div>
+  </section>
+
+  <!-- ============ POST ============ -->
+  <section id="view-post" class="view">
+    <h2 class="sec">投稿する</h2>
+    <form id="post-form">
+      <div class="field">
+        <label>画像・GIF・動画ファイル</label>
+        <input type="file" id="p-file" accept="image/*,video/*">
+        <p class="hint">ファイルを選ぶと自動でアップロードされます。GIFは画像として選んでください（種類でGIFを選ぶとGIFバッジが付きます）。</p>
+        <div id="p-preview" style="margin-top:8px"></div>
+      </div>
+      <div class="field">
+        <label>種類</label>
+        <select id="p-type">
+          <option value="image">画像</option>
+          <option value="gif">GIF</option>
+          <option value="video">動画</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>タイトル</label>
+        <input type="text" id="p-title" placeholder="[タイトルを入力]" required>
+      </div>
+      <div class="field">
+        <label>タグ（複数OK）</label>
+        <input type="text" id="p-tag-input" placeholder="タグ名を入力すると候補が出ます" autocomplete="off">
+        <div class="suggest" id="p-tag-suggest"></div>
+        <div class="row" style="margin-top:8px">
+          <select id="p-tag-cat" style="width:auto">
+            <option>作品・ジャンル</option><option>人物・キャラクター</option>
+            <option>感情・表情</option><option>状況・用途</option>
+            <option>セリフ・構文</option><option>その他</option>
+          </select>
+          <button type="button" class="btn small acc" id="p-tag-add">この名前で新規タグを追加</button>
+        </div>
+        <p class="hint">候補に出たタグはタップで追加。新しい名前は右の分類で新規作成できます。同じタグは2回追加できません。</p>
+        <div class="chips" id="p-tag-chips" style="margin-top:8px"></div>
+      </div>
+      <div class="field">
+        <label>出典メモ（どこから来た画像か）</label>
+        <input type="text" id="p-source" placeholder="例：[作品名〇〇]の第1話より">
+      </div>
+      <div class="field">
+        <label>構文メモ（どう使われるか）</label>
+        <textarea id="p-phrase" placeholder="例：圧が強い場面で使う など"></textarea>
+      </div>
+      <button class="btn" type="submit" id="p-submit">投稿する</button>
+      <p class="msg" id="p-msg"></p>
+    </form>
+  </section>
+
+  <!-- ============ TAG CREATE ============ -->
+  <section id="view-tag" class="view">
+    <h2 class="sec">タグを作成する</h2>
+    <form id="tag-form">
+      <div class="field">
+        <label>タグ名（自由入力）</label>
+        <input type="text" id="t-name" placeholder="例：無言の圧" required>
+        <div class="warn" id="t-similar"></div>
+      </div>
+      <div class="field">
+        <label>分類</label>
+        <select id="t-cat">
+          <option>作品・ジャンル</option><option>人物・キャラクター</option>
+          <option>感情・表情</option><option>状況・用途</option>
+          <option>セリフ・構文</option><option>その他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>関連タグ（表記ゆれ・似たタグがあれば選んでね）</label>
+        <div class="chips" id="t-related-chips"></div>
+        <p class="hint">例：怒り に対して 激怒・ブチギレ など。関連づけは両方向に保存されます。</p>
+      </div>
+      <button class="btn" type="submit">タグを作成</button>
+      <p class="msg" id="t-msg"></p>
+    </form>
+    <h2 class="sec">タグ一覧</h2>
+    <div id="tag-list"></div>
+  </section>
+
+  <!-- ============ MYPAGE ============ -->
+  <section id="view-mypage" class="view">
+    <h2 class="sec">マイページ</h2>
+    <h2 class="sec">ミュートしたタグ</h2>
+    <p class="hint">ミュートしたタグが付いた投稿は、ホーム・検索結果・お気に入りに表示されなくなります（この端末だけの設定）。</p>
+    <div class="row" style="margin:10px 0">
+      <input type="text" id="m-input" placeholder="ミュートするタグ名" style="flex:1;border:2px solid var(--line);border-radius:999px;padding:9px 14px;font-family:inherit;font-size:14px;min-width:140px">
+      <button class="btn small" id="m-add">ミュートする</button>
+    </div>
+    <div class="suggest" id="m-suggest"></div>
+    <div class="chips" id="m-chips" style="margin-top:10px"></div>
+
+    <h2 class="sec">通報の管理</h2>
+    <p class="hint">未対応の通報が3件以上集まった投稿は、自動で非表示になります。</p>
+    <div id="report-list"></div>
+
+    <h2 class="sec">データのバックアップ</h2>
+    <p class="hint">全データ（投稿・タグ・関連タグ・ミュート設定）を1つのJSONファイルに書き出せます。タグは名前で記録されるので、将来別の環境に引っ越すときも読み直せます。同じファイルを2回取り込んでも、タイトルと投稿日時が同じ投稿は重複としてスキップされます。</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="export-btn">エクスポート（ダウンロード）</button>
+      <label class="btn ghost" style="cursor:pointer">インポート（ファイルを選ぶ）<input type="file" id="import-file" accept=".json,application/json" style="display:none"></label>
+    </div>
+    <p class="msg" id="b-msg"></p>
+  </section>
+</main>
+<footer>ミーム検索アプリ<br>URLは身内だけに渡して使ってね。</footer>
+
+<!-- ============ DETAIL MODAL ============ -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="row" style="justify-content:flex-end"><button class="btn small ghost" id="modal-close">閉じる</button></div>
+    <div id="modal-media"></div>
+    <h3 id="modal-title"></h3>
+    <div class="chips" id="modal-tags"></div>
+    <div class="memo" id="modal-source" style="display:none"></div>
+    <div class="memo" id="modal-phrase" style="display:none"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn acc" id="modal-fav">☆ お気に入り</button>
+      <span class="count" id="modal-favcount"></span>
+    </div>
+    <h2 class="sec">この投稿を通報する</h2>
+    <form id="report-form">
+      <div class="field">
+        <label>理由</label>
+        <select id="r-reason">
+          <option>スパム・宣伝</option><option>不適切な内容</option>
+          <option>著作権が心配</option><option>その他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>詳しい内容（任意）</label>
+        <textarea id="r-detail" placeholder="気になる点を書いてね"></textarea>
+      </div>
+      <button class="btn danger" type="submit">通報する</button>
+      <p class="msg" id="r-msg"></p>
+    </form>
+  </div>
+</div>
+<script>
+/* ================= 設定（自分のSupabaseプロジェクト） ================= */
+const SUPABASE_URL = "https://ihgolczfrxuotokxesmv.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gruBZLjJTSs3e8EFJ1buSw_Z5bUkYsV";
+const STORAGE_BUCKET = "meme-media";
+const CATEGORIES = ["作品・ジャンル","人物・キャラクター","感情・表情","状況・用途","セリフ・構文","その他"];
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+/* 端末識別（ミュート・お気に入り用） */
+function getDeviceId(){
+  let id = localStorage.getItem("meme_device_id");
+  if(!id){
+    id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "dev-" + Date.now() + "-" + Math.random().toString(36).slice(2,12);
+    localStorage.setItem("meme_device_id", id);
+  }
+  return id;
+}
+const DEVICE_ID = getDeviceId();
+
+/* ================= 状態 ================= */
+const state = {
+  tags: [],            // {id,name,category}
+  tagById: new Map(), tagByName: new Map(),
+  posts: [],           // hidden=false のみ（表示用）
+  allPosts: [],        // hidden含む（管理・書き出し用）
+  postTags: new Map(), // post_id -> Set(tag_id)
+  tagsOfPost: function(pid){ return state.postTags.get(pid) || new Set(); },
+  favCounts: new Map(),// post_id -> 件数（全端末）
+  myFavs: new Set(), muted: new Set(), // tag_id の Set
+  related: new Map(),  // tag_id -> Set(tag_id)
+  selected: new Set(), // 検索で選択中の tag_id
+  favOnly: false,
+  currentPost: null,
+  postFormTags: new Set(),
+  uploadedUrl: "", uploadedType: ""
+};
+const $ = (s)=>document.querySelector(s);
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ================= データ読み込み ================= */
+async function loadAll(){
+  const [tagsR, postsR, ptR, relR, favR, myFavR, mutR] = await Promise.all([
+    sb.from("tags").select("*").order("created_at",{ascending:true}),
+    sb.from("posts").select("*").order("created_at",{ascending:false}),
+    sb.from("post_tags").select("*"),
+    sb.from("related_tags").select("*"),
+    sb.from("favorites").select("post_id"),
+    sb.from("favorites").select("post_id").eq("device_id", DEVICE_ID),
+    sb.from("muted_tags").select("tag_id").eq("device_id", DEVICE_ID)
+  ]);
+  [tagsR,postsR,ptR,relR,favR,myFavR,mutR].forEach(r=>{ if(r.error) console.error(r.error); });
+  state.tags = tagsR.data || [];
+  state.tagById = new Map(state.tags.map(t=>[t.id,t]));
+  state.tagByName = new Map(state.tags.map(t=>[t.name,t]));
+  state.allPosts = postsR.data || [];
+  state.posts = state.allPosts.filter(p=>!p.hidden);
+  state.postTags = new Map();
+  (ptR.data||[]).forEach(r=>{
+    if(!state.postTags.has(r.post_id)) state.postTags.set(r.post_id, new Set());
+    state.postTags.get(r.post_id).add(r.tag_id);
+  });
+  state.related = new Map();
+  (relR.data||[]).forEach(r=>{
+    if(!state.related.has(r.tag_id)) state.related.set(r.tag_id, new Set());
+    state.related.get(r.tag_id).add(r.related_tag_id);
+  });
+  state.favCounts = new Map();
+  (favR.data||[]).forEach(r=> state.favCounts.set(r.post_id,(state.favCounts.get(r.post_id)||0)+1));
+  state.myFavs = new Set((myFavR.data||[]).map(r=>r.post_id));
+  state.muted = new Set((mutR.data||[]).map(r=>r.tag_id));
+  renderAll();
+}
+
+/* ミュートに触れる投稿か */
+function isMutedPost(p){
+  for(const tid of state.tagsOfPost(p.id)) if(state.muted.has(tid)) return true;
+  return false;
+}
+/* 表示対象の投稿（ミュート除外） */
+function visiblePosts(){
+  return state.posts.filter(p=>!isMutedPost(p));
+}
+
+/* ================= 画面遷移 ================= */
+function show(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+  document.getElementById("view-"+view).classList.add("on");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("on", b.dataset.nav===view));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-nav]").forEach(el=>{
+  el.addEventListener("click", ()=>{ show(el.dataset.nav); if(el.dataset.nav==="mypage") renderReports(); });
+});
+
+/* ================= ホーム：タグ・検索・グリッド ================= */
+function renderTagGroups(){
+  const box = $("#tag-groups"); box.innerHTML = "";
+  CATEGORIES.forEach(cat=>{
+    const ts = state.tags.filter(t=>t.category===cat);
+    if(!ts.length) return;
+    const label = document.createElement("div"); label.className="cat-label"; label.textContent = cat; box.appendChild(label);
+    const wrap = document.createElement("div"); wrap.className="chips";
+    ts.forEach(t=>{
+      const b = document.createElement("button"); b.className="chip"+(state.selected.has(t.id)?" on":"")+(state.muted.has(t.id)?" muted":"");
+      b.textContent = t.name;
+      b.addEventListener("click", ()=>{
+        if(state.selected.has(t.id)) state.selected.delete(t.id); else state.selected.add(t.id);
+        renderTagGroups(); renderSelected(); renderGrid();
+      });
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+  });
+  if(!state.tags.length) box.innerHTML = '<p class="hint">まだタグがありません。「タグ作成」から作れます。</p>';
+}
+function renderSelected(){
+  const bar = $("#selected-bar");
+  if(!state.selected.size){ bar.style.display="none"; $("#related-box").innerHTML=""; return; }
+  bar.style.display="block";
+  $("#selected-chips").innerHTML = [...state.selected].map(id=>{
+    const t = state.tagById.get(id); return t ? '<span class="pill">'+esc(t.name)+'</span>' : "";
+  }).join(" ");
+  // 関連タグ提案（選択中タグの関連＋未選択のもの）
+  const sugg = new Set();
+  state.selected.forEach(id=> (state.related.get(id)||new Set()).forEach(r=>{ if(!state.selected.has(r)) sugg.add(r); }));
+  if(sugg.size){
+    $("#related-box").innerHTML = '<h2 class="sec">関連タグの提案</h2><div class="chips">' +
+      [...sugg].map(id=>{ const t=state.tagById.get(id); return t?'<button class="chip" data-rel="'+t.id+'">'+esc(t.name)+'</button>':""; }).join("") + "</div>";
+    document.querySelectorAll("[data-rel]").forEach(b=> b.addEventListener("click", ()=>{
+      state.selected.add(b.dataset.rel); renderTagGroups(); renderSelected(); renderGrid();
+    }));
+  } else $("#related-box").innerHTML = "";
+}
+function filteredPosts(){
+  const kw = $("#kw").value.trim().toLowerCase();
+  let list = visiblePosts();
+  if(state.favOnly) list = list.filter(p=>state.myFavs.has(p.id));
+  const mf = $("#media-sel").value;
+  if(mf!=="all") list = list.filter(p=>p.media_type===mf);
+  if(state.selected.size){
+    list = list.filter(p=>{
+      const ts = state.tagsOfPost(p.id);
+      for(const id of state.selected) if(!ts.has(id)) return false; // AND検索
+      return true;
+    });
+  }
+  if(kw){
+    list = list.filter(p=>{
+      const tagNames = [...state.tagsOfPost(p.id)].map(id=> (state.tagById.get(id)||{}).name || "").join(" ");
+      return (p.title+" "+(p.source_memo||"")+" "+(p.phrase_memo||"")+" "+tagNames).toLowerCase().includes(kw);
+    });
+  }
+  if($("#sort-sel").value==="pop") list.sort((a,b)=>(state.favCounts.get(b.id)||0)-(state.favCounts.get(a.id)||0));
+  else list.sort((a,b)=> new Date(b.created_at)-new Date(a.created_at));
+  return list;
+}
+function mediaHtml(p, big){
+  if(!p.media_url) return '<div class="ph">画像なし</div>';
+  if(p.media_type==="video") return '<video src="'+esc(p.media_url)+'" '+(big?'controls':'muted playsinline')+' preload="metadata"></video>';
+  return '<img src="'+esc(p.media_url)+'" alt="'+esc(p.title)+'" loading="lazy">';
+}
+function renderGrid(){
+  const list = filteredPosts();
+  $("#result-count").textContent = list.length + "件のミーム";
+  $("#grid-empty").style.display = list.length ? "none" : "block";
+  if(!state.allPosts.length) $("#grid-empty").innerHTML = "まだ投稿がありません。<br>「投稿する」から最初の1件を投稿してみてね。";
+  else if(!list.length) $("#grid-empty").innerHTML = "条件に合う投稿がありません。<br>タグやキーワードを変えてみてね。";
+  $("#grid").innerHTML = list.map(p=>{
+    const tags = [...state.tagsOfPost(p.id)].map(id=>state.tagById.get(id)).filter(Boolean);
+    const badge = p.media_type==="gif" ? '<span class="badge">GIF</span>' : (p.media_type==="video" ? '<span class="badge">動画</span>' : "");
+    return '<article class="card" data-open="'+p.id+'">' + mediaHtml(p,false) +
+      '<div class="body"><div class="ttl">'+esc(p.title)+badge+'</div>' +
+      (tags.length? '<div class="tags">'+tags.map(t=>"<span>"+esc(t.name)+"</span>").join("")+"</div>":"") +
+      '<div class="meta"><span>'+new Date(p.created_at).toLocaleDateString("ja-JP")+'</span><span>☆ '+(state.favCounts.get(p.id)||0)+'</span></div>' +
+      "</div></article>";
+  }).join("");
+  document.querySelectorAll("[data-open]").forEach(c=> c.addEventListener("click", ()=> openDetail(c.dataset.open)));
+}
+$("#kw-btn").addEventListener("click", renderGrid);
+$("#kw").addEventListener("keydown", e=>{ if(e.key==="Enter") renderGrid(); });
+$("#sort-sel").addEventListener("change", renderGrid);
+$("#media-sel").addEventListener("change", renderGrid);
+$("#clear-tags").addEventListener("click", ()=>{ state.selected.clear(); renderTagGroups(); renderSelected(); renderGrid(); });
+$("#fav-only-btn").addEventListener("click", function(){
+  state.favOnly = !state.favOnly;
+  this.classList.toggle("acc", state.favOnly); this.classList.toggle("btn", true);
+  renderGrid();
+});
+
+/* ================= 詳細モーダル ================= */
+function openDetail(postId){
+  const p = state.allPosts.find(x=>x.id===postId); if(!p) return;
+  state.currentPost = p;
+  $("#modal-media").innerHTML = mediaHtml(p,true);
+  $("#modal-title").textContent = p.title;
+  const tags = [...state.tagsOfPost(p.id)].map(id=>state.tagById.get(id)).filter(Boolean);
+  $("#modal-tags").innerHTML = tags.map(t=>'<button class="chip" data-mtag="'+t.id+'">'+esc(t.name)+'（'+esc(t.category)+'）</button>').join("");
+  document.querySelectorAll("[data-mtag]").forEach(b=> b.addEventListener("click", ()=>{
+    state.selected.add(b.dataset.mtag); closeModal(); show("home"); renderTagGroups(); renderSelected(); renderGrid();
+  }));
+  const src = $("#modal-source"), phr = $("#modal-phrase");
+  if(p.source_memo){ src.style.display="block"; src.innerHTML = "<b>出典メモ</b>\n"+esc(p.source_memo); } else src.style.display="none";
+  if(p.phrase_memo){ phr.style.display="block"; phr.innerHTML = "<b>構文メモ</b>\n"+esc(p.phrase_memo); } else phr.style.display="none";
+  updateFavBtn();
+  $("#r-msg").textContent = ""; $("#r-msg").className = "msg";
+  $("#modal-bg").classList.add("on");
+}
+function updateFavBtn(){
+  const p = state.currentPost; if(!p) return;
+  $("#modal-fav").textContent = state.myFavs.has(p.id) ? "★ お気に入り済み" : "☆ お気に入り";
+  $("#modal-favcount").textContent = "お気に入り " + (state.favCounts.get(p.id)||0) + "件";
+}
+function closeModal(){ $("#modal-bg").classList.remove("on"); state.currentPost = null; }
+$("#modal-close").addEventListener("click", closeModal);
+$("#modal-bg").addEventListener("click", e=>{ if(e.target.id==="modal-bg") closeModal(); });
+$("#modal-fav").addEventListener("click", async ()=>{
+  const p = state.currentPost; if(!p) return;
+  if(state.myFavs.has(p.id)){
+    await sb.from("favorites").delete().eq("device_id", DEVICE_ID).eq("post_id", p.id);
+    state.myFavs.delete(p.id); state.favCounts.set(p.id, Math.max(0,(state.favCounts.get(p.id)||1)-1));
+  } else {
+    const r = await sb.from("favorites").insert({device_id: DEVICE_ID, post_id: p.id});
+    if(!r.error){ state.myFavs.add(p.id); state.favCounts.set(p.id,(state.favCounts.get(p.id)||0)+1); }
+  }
+  updateFavBtn(); renderGrid();
+});
+
+/* ================= 通報 ================= */
+$("#report-form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const p = state.currentPost; if(!p) return;
+  const msg = $("#r-msg");
+  const ins = await sb.from("reports").insert({ post_id: p.id, reason: $("#r-reason").value, detail: $("#r-detail").value.trim() || null });
+  if(ins.error){ msg.textContent = "通報に失敗しました：" + ins.error.message; msg.className="msg err"; return; }
+  // 未対応が3件以上で自動非表示
+  const cnt = await sb.from("reports").select("id",{count:"exact",head:true}).eq("post_id", p.id).eq("status","未対応");
+  let note = "";
+  if(cnt.count >= 3){
+    await sb.from("posts").update({hidden:true}).eq("id", p.id);
+    p.hidden = true; state.posts = state.posts.filter(x=>x.id!==p.id);
+    note = " 通報が3件以上集まったため、この投稿は自動で非表示になりました。";
+    renderGrid(); setTimeout(closeModal, 1200);
+  }
+  msg.textContent = "通報を受け付けました。ありがとうございました。" + note; msg.className="msg ok";
+  $("#r-detail").value = "";
+});
+</script>
+<script>
+/* ================= 投稿フォーム ================= */
+function renderPostTagChips(){
+  $("#p-tag-chips").innerHTML = [...state.postFormTags].map(id=>{
+    const t = state.tagById.get(id); if(!t) return "";
+    return '<button type="button" class="chip on" data-ptag="'+t.id+'">'+esc(t.name)+' ×</button>';
+  }).join("");
+  document.querySelectorAll("[data-ptag]").forEach(b=> b.addEventListener("click", ()=>{
+    state.postFormTags.delete(b.dataset.ptag); renderPostTagChips();
+  }));
+}
+function suggestTags(inputEl, boxEl, onPick){
+  const q = inputEl.value.trim();
+  boxEl.innerHTML = "";
+  if(!q) return;
+  state.tags.filter(t=> t.name.includes(q)).slice(0,10).forEach(t=>{
+    const b = document.createElement("button"); b.type="button"; b.className="chip";
+    b.textContent = t.name + "（" + t.category + "）";
+    b.addEventListener("click", ()=> onPick(t));
+    boxEl.appendChild(b);
+  });
+}
+$("#p-tag-input").addEventListener("input", ()=>{
+  suggestTags($("#p-tag-input"), $("#p-tag-suggest"), (t)=>{
+    if(state.postFormTags.has(t.id)){ alert("そのタグはもう追加されています"); return; }
+    state.postFormTags.add(t.id); renderPostTagChips();
+    $("#p-tag-input").value=""; $("#p-tag-suggest").innerHTML="";
+  });
+});
+async function getOrCreateTag(name, category){
+  name = name.trim(); if(!name) return null;
+  const existing = state.tagByName.get(name);
+  if(existing) return existing;
+  const r = await sb.from("tags").insert({name:name, category:category}).select().single();
+  if(r.error){
+    // 同時作成などで既にある場合は読み直す
+    const again = await sb.from("tags").select("*").eq("name", name).single();
+    if(again.data){ state.tags.push(again.data); state.tagById.set(again.data.id, again.data); state.tagByName.set(again.data.name, again.data); return again.data; }
+    throw r.error;
+  }
+  state.tags.push(r.data); state.tagById.set(r.data.id, r.data); state.tagByName.set(r.data.name, r.data);
+  return r.data;
+}
+$("#p-tag-add").addEventListener("click", async ()=>{
+  const name = $("#p-tag-input").value.trim();
+  if(!name){ alert("タグ名を入力してね"); return; }
+  try{
+    const t = await getOrCreateTag(name, $("#p-tag-cat").value);
+    if(state.postFormTags.has(t.id)){ alert("そのタグはもう追加されています"); return; }
+    state.postFormTags.add(t.id); renderPostTagChips();
+    $("#p-tag-input").value=""; $("#p-tag-suggest").innerHTML="";
+    renderTagGroups(); renderTagList(); renderRelatedChips();
+  }catch(err){ alert("タグ作成に失敗しました：" + err.message); }
+});
+$("#p-file").addEventListener("change", async (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const pv = $("#p-preview"); pv.innerHTML = "アップロード中…";
+  const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const path = "uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2,10) + "." + ext;
+  const up = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
+  if(up.error){ pv.innerHTML = '<span style="color:var(--danger);font-weight:700">アップロードに失敗しました：' + esc(up.error.message) + "</span>"; return; }
+  const pub = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+  state.uploadedUrl = pub.data.publicUrl;
+  if(file.type.startsWith("video/")){ state.uploadedType="video"; $("#p-type").value="video"; }
+  else if(file.type==="image/gif" || ext==="gif"){ state.uploadedType="gif"; $("#p-type").value="gif"; }
+  else { state.uploadedType="image"; if($("#p-type").value==="video") $("#p-type").value="image"; }
+  pv.innerHTML = state.uploadedType==="video"
+    ? '<video src="'+esc(state.uploadedUrl)+'" controls style="max-width:260px;border-radius:12px"></video>'
+    : '<img src="'+esc(state.uploadedUrl)+'" style="max-width:260px;border-radius:12px">';
+});
+$("#post-form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const msg = $("#p-msg"); const btn = $("#p-submit");
+  btn.disabled = true; msg.textContent = "投稿中…"; msg.className="msg";
+  try{
+    const ins = await sb.from("posts").insert({
+      title: $("#p-title").value.trim(),
+      media_url: state.uploadedUrl || null,
+      media_type: $("#p-type").value,
+      source_memo: $("#p-source").value.trim() || null,
+      phrase_memo: $("#p-phrase").value.trim() || null
+    }).select().single();
+    if(ins.error) throw ins.error;
+    const post = ins.data;
+    if(state.postFormTags.size){
+      const rows = [...state.postFormTags].map(tid=>({post_id: post.id, tag_id: tid}));
+      const pr = await sb.from("post_tags").insert(rows);
+      if(pr.error) throw pr.error;
+      state.postTags.set(post.id, new Set(state.postFormTags));
+    }
+    state.allPosts.unshift(post); state.posts.unshift(post);
+    msg.textContent = "投稿できました！ホームに表示されています。"; msg.className="msg ok";
+    $("#p-title").value=""; $("#p-source").value=""; $("#p-phrase").value="";
+    $("#p-file").value=""; $("#p-preview").innerHTML=""; state.uploadedUrl=""; state.postFormTags.clear(); renderPostTagChips();
+    renderTagGroups(); renderSelected(); renderGrid();
+  }catch(err){ msg.textContent = "投稿に失敗しました：" + err.message; msg.className="msg err"; }
+  btn.disabled = false;
+});
+
+/* ================= タグ作成 ================= */
+function similarTags(name){
+  name = name.trim(); if(!name) return [];
+  return state.tags.filter(t=> t.name!==name && (t.name.includes(name) || name.includes(t.name) ||
+    (name.length>=2 && t.name.includes(name.slice(0,2)))));
+}
+$("#t-name").addEventListener("input", ()=>{
+  const sim = similarTags($("#t-name").value);
+  const w = $("#t-similar");
+  if(sim.length){
+    w.style.display="block";
+    w.textContent = "似たタグが既にあります：" + sim.map(t=>t.name).join("、") + " ― 表記ゆれ防止のため、できれば既存タグを使ってね。新しく作ることもできます。";
+  } else w.style.display="none";
+});
+const relSelected = new Set();
+function renderRelatedChips(){
+  $("#t-related-chips").innerHTML = state.tags.map(t=>
+    '<button type="button" class="chip'+(relSelected.has(t.id)?" on":"")+'" data-relchip="'+t.id+'">'+esc(t.name)+'</button>').join("")
+    || '<span class="hint">まだタグがありません</span>';
+  document.querySelectorAll("[data-relchip]").forEach(b=> b.addEventListener("click", ()=>{
+    if(relSelected.has(b.dataset.relchip)) relSelected.delete(b.dataset.relchip); else relSelected.add(b.dataset.relchip);
+    renderRelatedChips();
+  }));
+}
+$("#tag-form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const msg = $("#t-msg"); const name = $("#t-name").value.trim();
+  if(state.tagByName.has(name)){ msg.textContent = "そのタグは既にあります（重複防止）"; msg.className="msg err"; return; }
+  try{
+    const t = await getOrCreateTag(name, $("#t-cat").value);
+    // 関連タグは両方向に保存
+    for(const rid of relSelected){
+      await sb.from("related_tags").insert([{tag_id: t.id, related_tag_id: rid},{tag_id: rid, related_tag_id: t.id}]);
+      if(!state.related.has(t.id)) state.related.set(t.id, new Set());
+      if(!state.related.has(rid)) state.related.set(rid, new Set());
+      state.related.get(t.id).add(rid); state.related.get(rid).add(t.id);
+    }
+    msg.textContent = "タグ「" + name + "」を作成しました。"; msg.className="msg ok";
+    $("#t-name").value=""; $("#t-similar").style.display="none"; relSelected.clear();
+    renderTagGroups(); renderTagList(); renderRelatedChips();
+  }catch(err){ msg.textContent = "作成に失敗しました：" + err.message; msg.className="msg err"; }
+});
+function renderTagList(){
+  const box = $("#tag-list"); box.innerHTML = "";
+  CATEGORIES.forEach(cat=>{
+    const ts = state.tags.filter(t=>t.category===cat);
+    if(!ts.length) return;
+    const label = document.createElement("div"); label.className="cat-label"; label.textContent = cat; box.appendChild(label);
+    const wrap = document.createElement("div"); wrap.className="chips";
+    ts.forEach(t=>{
+      const s = document.createElement("span"); s.className="chip"; s.style.cursor="default"; s.textContent = t.name; wrap.appendChild(s);
+    });
+    box.appendChild(wrap);
+  });
+}
+
+/* ================= マイページ：ミュート ================= */
+function renderMuted(){
+  $("#m-chips").innerHTML = [...state.muted].map(id=>{
+    const t = state.tagById.get(id); if(!t) return "";
+    return '<button class="chip on" data-unmute="'+t.id+'">'+esc(t.name)+' ×</button>';
+  }).join("") || '<span class="hint">ミュート中のタグはありません</span>';
+  document.querySelectorAll("[data-unmute]").forEach(b=> b.addEventListener("click", async ()=>{
+    await sb.from("muted_tags").delete().eq("device_id", DEVICE_ID).eq("tag_id", b.dataset.unmute);
+    state.muted.delete(b.dataset.unmute); renderMuted(); renderTagGroups(); renderGrid();
+  }));
+}
+$("#m-input").addEventListener("input", ()=>{
+  suggestTags($("#m-input"), $("#m-suggest"), async (t)=>{
+    await muteTag(t); $("#m-input").value=""; $("#m-suggest").innerHTML="";
+  });
+});
+async function muteTag(t){
+  if(state.muted.has(t.id)) return;
+  const r = await sb.from("muted_tags").insert({device_id: DEVICE_ID, tag_id: t.id});
+  if(!r.error){ state.muted.add(t.id); renderMuted(); renderTagGroups(); renderGrid(); }
+}
+$("#m-add").addEventListener("click", async ()=>{
+  const name = $("#m-input").value.trim(); if(!name) return;
+  const t = state.tagByName.get(name);
+  if(!t){ alert("その名前のタグが見つかりませんでした。候補から選んでね。"); return; }
+  await muteTag(t); $("#m-input").value=""; $("#m-suggest").innerHTML="";
+});
+
+/* ================= マイページ：通報の管理 ================= */
+async function renderReports(){
+  const box = $("#report-list"); box.innerHTML = "読み込み中…";
+  const r = await sb.from("reports").select("*").order("created_at",{ascending:false});
+  if(r.error){ box.innerHTML = '<p class="msg err">読み込みに失敗しました：'+esc(r.error.message)+"</p>"; return; }
+  const postById = new Map(state.allPosts.map(p=>[p.id,p]));
+  if(!r.data.length){ box.innerHTML = '<p class="hint">通報はまだありません。</p>'; return; }
+  box.innerHTML = r.data.map(rep=>{
+    const p = postById.get(rep.post_id);
+    const title = p ? p.title : "（削除済みの投稿）";
+    const hidden = p && p.hidden ? '<span class="pill red">非表示中</span>' : '<span class="pill">表示中</span>';
+    return '<div class="list-item"><span class="ttl">'+esc(title)+'</span> '+hidden+
+      '<br>理由：'+esc(rep.reason)+'／状態：'+esc(rep.status)+'／'+new Date(rep.created_at).toLocaleString("ja-JP")+
+      (rep.detail ? "<br>詳細："+esc(rep.detail) : "") +
+      '<div class="row" style="margin-top:8px">' +
+      '<button class="btn small ghost" data-rep-close="'+rep.id+'">問題なしとして閉じる</button>' +
+      (p && !p.hidden ? '<button class="btn small danger" data-rep-hide="'+rep.post_id+'">この投稿を非表示にする</button>' : "") +
+      (p && p.hidden ? '<button class="btn small" data-rep-show="'+rep.post_id+'">表示に戻す</button>' : "") +
+      "</div></div>";
+  }).join("");
+  document.querySelectorAll("[data-rep-close]").forEach(b=> b.addEventListener("click", async ()=>{
+    await sb.from("reports").update({status:"問題なし"}).eq("id", b.dataset.repClose); renderReports();
+  }));
+  document.querySelectorAll("[data-rep-hide]").forEach(b=> b.addEventListener("click", async ()=>{
+    const pid = b.dataset.repHide;
+    await sb.from("posts").update({hidden:true}).eq("id", pid);
+    await sb.from("reports").update({status:"非表示"}).eq("post_id", pid).eq("status","未対応");
+    await loadAll(); renderReports();
+  }));
+  document.querySelectorAll("[data-rep-show]").forEach(b=> b.addEventListener("click", async ()=>{
+    const pid = b.dataset.repShow;
+    await sb.from("posts").update({hidden:false}).eq("id", pid);
+    await loadAll(); renderReports();
+  }));
+}
+
+/* ================= バックアップ：書き出し／取り込み ================= */
+$("#export-btn").addEventListener("click", async ()=>{
+  const msg = $("#b-msg");
+  const [tagsR, postsR, ptR, relR, mutR] = await Promise.all([
+    sb.from("tags").select("*"),
+    sb.from("posts").select("*").order("created_at",{ascending:true}),
+    sb.from("post_tags").select("*"),
+    sb.from("related_tags").select("*"),
+    sb.from("muted_tags").select("tag_id").eq("device_id", DEVICE_ID)
+  ]);
+  if(tagsR.error || postsR.error){ msg.textContent="書き出しに失敗しました"; msg.className="msg err"; return; }
+  const tagById = new Map((tagsR.data||[]).map(t=>[t.id,t]));
+  const relNames = new Map();
+  (relR.data||[]).forEach(r=>{
+    const a = tagById.get(r.tag_id), b = tagById.get(r.related_tag_id);
+    if(a && b){ if(!relNames.has(a.name)) relNames.set(a.name, []); relNames.get(a.name).push(b.name); }
+  });
+  const tagsOf = new Map();
+  (ptR.data||[]).forEach(r=>{
+    const t = tagById.get(r.tag_id); if(!t) return;
+    if(!tagsOf.has(r.post_id)) tagsOf.set(r.post_id, []);
+    tagsOf.get(r.post_id).push(t.name);
+  });
+  const doc = {
+    format: "meme-search-app-backup", version: 1, exportedAt: new Date().toISOString(),
+    tags: (tagsR.data||[]).map(t=>({ name: t.name, category: t.category, relatedNames: relNames.get(t.name) || [] })),
+    memes: (postsR.data||[]).map(p=>({
+      title: p.title, mediaUrl: p.media_url, mediaType: p.media_type,
+      sourceMemo: p.source_memo, phraseMemo: p.phrase_memo,
+      hidden: p.hidden, createdAt: p.created_at, tags: tagsOf.get(p.id) || []
+    })),
+    mutedTagNames: (mutR.data||[]).map(r=> (tagById.get(r.tag_id)||{}).name).filter(Boolean)
+  };
+  const blob = new Blob([JSON.stringify(doc, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "meme-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click(); URL.revokeObjectURL(a.href);
+  msg.textContent = "書き出しました（投稿 " + doc.memes.length + "件 / タグ " + doc.tags.length + "件）。このファイルは大切に保管してね。"; msg.className="msg ok";
+});
+$("#import-file").addEventListener("change", async (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const msg = $("#b-msg"); msg.textContent = "取り込み中…"; msg.className="msg";
+  try{
+    const doc = JSON.parse(await file.text());
+    if(doc.format !== "meme-search-app-backup") throw new Error("このアプリのバックアップファイルではありません");
+    let tagsCreated = 0, memesImported = 0, memesSkipped = 0;
+    // タグ（名前基準）
+    for(const t of (doc.tags || [])){
+      const before = state.tagByName.has(t.name);
+      await getOrCreateTag(t.name, CATEGORIES.includes(t.category) ? t.category : "その他");
+      if(!before) tagsCreated++;
+    }
+    // 関連タグ（両方向）
+    for(const t of (doc.tags || [])){
+      const base = state.tagByName.get(t.name); if(!base) continue;
+      for(const rn of (t.relatedNames || [])){
+        const rel = state.tagByName.get(rn) || await getOrCreateTag(rn, "その他");
+        await sb.from("related_tags").insert([{tag_id: base.id, related_tag_id: rel.id},{tag_id: rel.id, related_tag_id: base.id}]);
+      }
+    }
+    // 投稿（タイトル＋投稿日時が同じものは重複スキップ）
+    const existingKeys = new Set(state.allPosts.map(p=> p.title + "|" + p.created_at));
+    for(const m of (doc.memes || [])){
+      const key = m.title + "|" + m.createdAt;
+      if(existingKeys.has(key)){ memesSkipped++; continue; }
+      let mediaUrl = m.mediaUrl || null;
+      if(mediaUrl && mediaUrl.startsWith("data:")){
+        // 画像が埋め込まれている場合はストレージへ上げ直す
+        const blob = await (await fetch(mediaUrl)).blob();
+        const path = "imports/" + Date.now() + "-" + Math.random().toString(36).slice(2,10);
+        const up = await sb.storage.from(STORAGE_BUCKET).upload(path, blob, { contentType: blob.type || undefined });
+        if(!up.error) mediaUrl = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      }
+      const ins = await sb.from("posts").insert({
+        title: m.title, media_url: mediaUrl,
+        media_type: ["image","gif","video"].includes(m.mediaType) ? m.mediaType : "image",
+        source_memo: m.sourceMemo || null, phrase_memo: m.phraseMemo || null,
+        hidden: !!m.hidden, created_at: m.createdAt || undefined
+      }).select().single();
+      if(ins.error) throw ins.error;
+      const tagIds = [];
+      for(const tn of (m.tags || [])){
+        const t = state.tagByName.get(tn) || await getOrCreateTag(tn, "その他");
+        tagIds.push(t.id);
+      }
+      if(tagIds.length) await sb.from("post_tags").insert(tagIds.map(tid=>({post_id: ins.data.id, tag_id: tid})));
+      existingKeys.add(key); memesImported++;
+    }
+    // ミュート復元
+    for(const name of (doc.mutedTagNames || [])){
+      const t = state.tagByName.get(name); if(t) await muteTag(t);
+    }
+    await loadAll();
+    msg.textContent = "取り込みました（投稿 " + memesImported + "件追加 / " + memesSkipped + "件は重複でスキップ / タグ " + tagsCreated + "件追加）";
+    msg.className = "msg ok";
+  }catch(err){ msg.textContent = "取り込みに失敗しました：" + err.message; msg.className="msg err"; }
+  e.target.value = "";
+});
+
+/* ================= まとめ描画・初期化 ================= */
+function renderAll(){
+  renderTagGroups(); renderSelected(); renderGrid();
+  renderTagList(); renderRelatedChips(); renderMuted(); renderPostTagChips();
+}
+loadAll().catch(err=>{
+  console.error(err);
+  $("#grid-empty").style.display="block";
+  $("#grid-empty").textContent = "データの読み込みに失敗しました。通信環境を確認して、ページを再読み込みしてね。";
+});
+</script>
+</body>
+</html>
