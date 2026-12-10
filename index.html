@@ -122,6 +122,15 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:6px 10px 26px;l
 .memo b{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}
 .fav-row{margin-top:18px}
 
+/* ===== 成功オーバーレイ（投稿・通報で共用） ===== */
+.success-bg{position:fixed;inset:0;background:rgba(22,22,26,.5);z-index:90;display:none;align-items:center;justify-content:center;padding:24px}
+.success-bg.on{display:flex}
+.success-panel{background:#fff;border-radius:16px;padding:30px 34px 26px;text-align:center;max-width:300px;width:100%;box-shadow:0 10px 32px rgba(22,22,26,.22)}
+.success-check{width:64px;height:64px;border-radius:50%;background:var(--main);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.success-check svg{width:34px;height:34px;color:#fff}
+.success-text{font-size:18px;font-weight:900;letter-spacing:.02em}
+.success-sub{font-size:12px;color:var(--sub);margin-top:7px;font-weight:700}
+
 /* ===== Figma寄せ追加分（v3） ===== */
 header#appbar.home{height:64px}
 header#appbar.home .app-title{font-size:22px}
@@ -411,6 +420,15 @@ header#appbar.sub .app-title{text-align:center;font-size:17px}
     </div>
   </div>
 </div>
+
+<!-- ============ 成功オーバーレイ（投稿・通報で共用） ============ -->
+<div class="success-bg" id="post-success" role="status" aria-live="polite">
+  <div class="success-panel">
+    <div class="success-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="success-text" id="success-text">投稿しました</div>
+    <div class="success-sub" id="success-sub">ホームに戻ります</div>
+  </div>
+</div>
 <script>
 /* ================= 設定（自分のSupabaseプロジェクト） ================= */
 const SUPABASE_URL = "https://ihgolczfrxuotokxesmv.supabase.co";
@@ -673,23 +691,33 @@ $("#modal-fav").addEventListener("click", async ()=>{
 });
 
 /* ================= 通報 ================= */
+let reportSubmitting = false;
 $("#report-form").addEventListener("submit", async (e)=>{
   e.preventDefault();
   const p = state.currentPost; if(!p) return;
+  if(reportSubmitting) return;
+  reportSubmitting = true;
   const msg = $("#r-msg");
   const ins = await sb.from("reports").insert({ post_id: p.id, reason: $("#r-reason").value, detail: $("#r-detail").value.trim() || null });
-  if(ins.error){ msg.textContent = "通報に失敗しました：" + ins.error.message; msg.className="msg err"; return; }
+  if(ins.error){ msg.textContent = "通報に失敗しました：" + ins.error.message; msg.className="msg err"; reportSubmitting = false; return; }
   // 未対応が3件以上で自動非表示
   const cnt = await sb.from("reports").select("id",{count:"exact",head:true}).eq("post_id", p.id).eq("status","未対応");
-  let note = "";
+  let autoHidden = false;
   if(cnt.count >= 3){
     await sb.from("posts").update({hidden:true}).eq("id", p.id);
     p.hidden = true; state.posts = state.posts.filter(x=>x.id!==p.id);
-    note = " 通報が3件以上集まったため、この投稿は自動で非表示になりました。";
-    renderGrid(); setTimeout(closeModal, 1200);
+    autoHidden = true;
   }
-  msg.textContent = "通報を受け付けました。ありがとうございました。" + note; msg.className="msg ok";
+  msg.textContent = ""; msg.className="msg";
   $("#r-detail").value = "";
+  // 成功表示を挟んでから、詳細を閉じて元の一覧に戻る（一覧は最新状態に更新）
+  showSuccess("通報しました",
+    autoHidden ? "通報が3件以上集まったため、この投稿は非表示になりました" : "一覧に戻ります",
+    ()=>{
+      reportSubmitting = false;
+      renderGrid();
+      closeModal();
+    });
 });
 
 /* ================= 投稿の削除 =================
@@ -811,10 +839,56 @@ $("#p-file").addEventListener("change", async (e)=>{
     ? '<video src="'+esc(state.uploadedUrl)+'" controls style="max-width:260px;border-radius:12px"></video>'
     : '<img src="'+esc(state.uploadedUrl)+'" style="max-width:260px;border-radius:12px">';
 });
+/* ================= 成功オーバーレイ（投稿・通報で共用） =================
+   成功時のみ表示し、少し待ってから後処理（画面遷移など）を実行する。
+   タップでも即座に後処理へ進める。 */
+const SUCCESS_PAUSE_MS = 1500;
+let successTimer = null;
+let successDoneCb = null;
+function showSuccess(mainText, subText, onDone){
+  $("#success-text").textContent = mainText;
+  $("#success-sub").textContent = subText;
+  successDoneCb = onDone || null;
+  $("#post-success").classList.add("on");
+  if(successTimer) clearTimeout(successTimer);
+  successTimer = setTimeout(finishSuccess, SUCCESS_PAUSE_MS);
+}
+function finishSuccess(){
+  if(successTimer){ clearTimeout(successTimer); successTimer = null; }
+  const ov = $("#post-success");
+  if(!ov.classList.contains("on")) return;
+  ov.classList.remove("on");
+  const cb = successDoneCb; successDoneCb = null;
+  if(cb) cb();
+}
+$("#post-success").addEventListener("click", finishSuccess);
+
+/* ================= 投稿完了時の後処理 ================= */
+let postSubmitting = false;
+function finishPostSuccess(){
+  // フォームを初期状態に戻す
+  $("#p-title").value=""; $("#p-source").value=""; $("#p-phrase").value="";
+  $("#p-file").value=""; $("#p-preview").innerHTML=""; state.uploadedUrl=""; state.uploadedType="";
+  state.postFormTags.clear(); renderPostTagChips();
+  $("#p-tag-input").value=""; $("#p-tag-suggest").innerHTML="";
+  $("#p-msg").textContent=""; $("#p-msg").className="msg";
+  // ホームの一覧を最新化してから、既存のタブ遷移でホームへ
+  renderTagGroups(); renderSelected(); renderGrid();
+  $("#p-submit").disabled = false;
+  postSubmitting = false;
+  document.querySelector('.nav-btn[data-nav="home"]').click();
+}
+function showPostSuccess(){
+  showSuccess("投稿しました", "ホームに戻ります", finishPostSuccess);
+}
+
 $("#post-form").addEventListener("submit", async (e)=>{
   e.preventDefault();
+  if(postSubmitting) return;
+  postSubmitting = true;
   const msg = $("#p-msg"); const btn = $("#p-submit");
   btn.disabled = true; msg.textContent = "投稿中…"; msg.className="msg";
+  let posted = false;
   try{
     const ins = await sb.from("posts").insert({
       title: $("#p-title").value.trim(),
@@ -832,12 +906,12 @@ $("#post-form").addEventListener("submit", async (e)=>{
       state.postTags.set(post.id, new Set(state.postFormTags));
     }
     state.allPosts.unshift(post); state.posts.unshift(post);
-    msg.textContent = "投稿できました！ホームに表示されています。"; msg.className="msg ok";
-    $("#p-title").value=""; $("#p-source").value=""; $("#p-phrase").value="";
-    $("#p-file").value=""; $("#p-preview").innerHTML=""; state.uploadedUrl=""; state.postFormTags.clear(); renderPostTagChips();
-    renderTagGroups(); renderSelected(); renderGrid();
+    posted = true;
+    msg.textContent = ""; msg.className="msg";
+    showPostSuccess();
   }catch(err){ msg.textContent = "投稿に失敗しました：" + err.message; msg.className="msg err"; }
-  btn.disabled = false;
+  // 成功時はオーバーレイ表示中も送信ロックを維持し、ホーム遷移時（finishPostSuccess）に解除する
+  if(!posted){ postSubmitting = false; btn.disabled = false; }
 });
 
 /* ================= タグ作成 ================= */
