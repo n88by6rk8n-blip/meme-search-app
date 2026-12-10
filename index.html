@@ -51,6 +51,8 @@ select.pill-select{border:1px solid var(--line);background:#fff;border-radius:99
 .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .btn.acc{background:var(--accent);color:var(--ink)}
 .btn.danger{background:var(--danger);color:#fff}
+.btn.danger-outline{background:#fff;color:var(--danger);border:1.5px solid var(--danger)}
+.del-row{margin-top:14px}
 .btn.small{padding:8px 14px;font-size:13px}
 .btn.block{width:100%}
 .btn:disabled{opacity:.5;cursor:wait}
@@ -328,10 +330,12 @@ header#appbar.sub .app-title{text-align:center;font-size:17px}
       <div class="suggest" id="m-suggest"></div>
       <div class="chips" id="m-chips" style="margin-top:10px"></div>
     </div>
-    <div class="panel">
+    <div class="panel" id="admin-panel">
       <h2 class="sec">通報の管理</h2>
       <p class="hint">未対応の通報が3件以上集まった投稿は、自動で非表示になります。</p>
       <div id="report-list" style="margin-top:10px"></div>
+      <h2 class="sec" style="margin-top:18px">非表示中の投稿</h2>
+      <div id="hidden-list" style="margin-top:10px"></div>
     </div>
     <div class="panel">
       <h2 class="sec">データのバックアップ</h2>
@@ -341,6 +345,15 @@ header#appbar.sub .app-title{text-align:center;font-size:17px}
         <label class="btn ghost" style="cursor:pointer">インポート（ファイルを選ぶ）<input type="file" id="import-file" accept=".json,application/json" style="display:none"></label>
       </div>
       <p class="msg" id="b-msg"></p>
+    </div>
+    <div class="panel">
+      <h2 class="sec">あなたの端末ID（管理人登録用）</h2>
+      <p class="hint">この端末を管理人として登録するときに使うIDです。必要なときだけ、このIDをそのままコピーして送ってね。</p>
+      <div class="row" style="margin-top:10px">
+        <code id="device-id-text" style="flex:1;min-width:140px;word-break:break-all;font-size:13px;background:#f4f4f2;border:1px solid var(--line);border-radius:8px;padding:9px 12px"></code>
+        <button class="btn small" id="device-id-copy" type="button">コピー</button>
+      </div>
+      <p class="msg" id="device-id-msg"></p>
     </div>
   </section>
 </main>
@@ -375,6 +388,10 @@ header#appbar.sub .app-title{text-align:center;font-size:17px}
         <button class="btn ghost" id="modal-copy" type="button">コピー</button>
         <span class="count" id="modal-favcount"></span>
       </div>
+      <div class="del-row">
+        <button class="btn danger-outline block" id="modal-delete" type="button">この投稿を削除</button>
+        <p class="msg" id="d-msg"></p>
+      </div>
       <h2 class="sec">この投稿を通報する</h2>
       <form id="report-form">
         <div class="field">
@@ -399,6 +416,11 @@ header#appbar.sub .app-title{text-align:center;font-size:17px}
 const SUPABASE_URL = "https://ihgolczfrxuotokxesmv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_gruBZLjJTSs3e8EFJ1buSw_Z5bUkYsV";
 const STORAGE_BUCKET = "meme-media";
+/* 管理人デバイスの端末IDリスト（Admin device IDs）。
+   空の間は全員に「通報の管理」が表示される（従来動作）。
+   管理人の端末IDを入れると、その端末だけに「通報の管理」が表示される。
+   ※管理人モードの切り替えは、この配列に端末IDを追加するだけでよい。 */
+const ADMIN_DEVICE_IDS = [];
 const CATEGORIES = ["作品・ジャンル","人物・キャラクター","感情・表情","状況・用途","セリフ・構文","その他"];
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -414,6 +436,32 @@ function getDeviceId(){
   return id;
 }
 const DEVICE_ID = getDeviceId();
+
+/* 管理人判定：ADMIN_DEVICE_IDS が空なら全員が管理人扱い（従来動作）、
+   IDが入っている場合は一致した端末だけが管理人になる */
+const IS_ADMIN = ADMIN_DEVICE_IDS.length === 0 || ADMIN_DEVICE_IDS.includes(DEVICE_ID);
+
+/* 管理人でない端末では「通報の管理」パネル自体を表示しない */
+if(!IS_ADMIN){
+  const adminPanelEl = document.getElementById("admin-panel");
+  if(adminPanelEl) adminPanelEl.style.display = "none";
+}
+
+/* マイページ：端末IDの表示とコピー */
+(function(){
+  const idEl = document.getElementById("device-id-text");
+  if(idEl) idEl.textContent = DEVICE_ID;
+  const copyBtn = document.getElementById("device-id-copy");
+  if(copyBtn) copyBtn.addEventListener("click", async ()=>{
+    const msg = document.getElementById("device-id-msg");
+    try{
+      await navigator.clipboard.writeText(DEVICE_ID);
+      if(msg){ msg.textContent = "端末IDをコピーしました。"; msg.className = "msg ok"; }
+    }catch(e){
+      if(msg){ msg.textContent = "コピーできませんでした。上のIDを長押し／選択してコピーしてね。"; msg.className = "msg err"; }
+    }
+  });
+})();
 
 /* ================= 状態 ================= */
 const state = {
@@ -601,6 +649,7 @@ function openDetail(postId){
   if(p.phrase_memo){ phr.style.display="block"; phr.innerHTML = "<b>構文メモ</b>\n"+esc(p.phrase_memo); } else phr.style.display="none";
   updateFavBtn();
   $("#r-msg").textContent = ""; $("#r-msg").className = "msg";
+  $("#d-msg").textContent = ""; $("#d-msg").className = "msg"; $("#modal-delete").disabled = false;
   $("#modal-bg").classList.add("on");
 }
 function updateFavBtn(){
@@ -641,6 +690,55 @@ $("#report-form").addEventListener("submit", async (e)=>{
   }
   msg.textContent = "通報を受け付けました。ありがとうございました。" + note; msg.className="msg ok";
   $("#r-detail").value = "";
+});
+
+/* ================= 投稿の削除 =================
+   ログインなし運用のため削除ボタンは全投稿に表示し、確認ダイアログで守る。
+   関連行（post_tags / favorites / reports）は DB 側にも ON DELETE CASCADE が
+   あるが、順序を明示して先に消してから posts 本体を削除する。 */
+function storagePathFromUrl(url){
+  if(!url || typeof url !== "string") return null;
+  const marker = "/storage/v1/object/public/" + STORAGE_BUCKET + "/";
+  const i = url.indexOf(marker);
+  if(i < 0) return null; // data: や外部URLなど、ストレージ由来でないものは対象外
+  let path = url.slice(i + marker.length).split(/[?#]/)[0];
+  if(!path) return null;
+  try{ path = decodeURIComponent(path); }catch(e){ /* そのまま使う */ }
+  return path;
+}
+async function deletePostCompletely(p){
+  const relTables = ["post_tags", "favorites", "reports"];
+  for(const t of relTables){
+    const r = await sb.from(t).delete().eq("post_id", p.id);
+    if(r.error) throw r.error;
+  }
+  const del = await sb.from("posts").delete().eq("id", p.id);
+  if(del.error) throw del.error;
+  // 画像ファイルの削除はベストエフォート（失敗しても投稿の削除は成立させる）
+  const path = storagePathFromUrl(p.media_url);
+  if(path){
+    try{ await sb.storage.from(STORAGE_BUCKET).remove([path]); }
+    catch(e){ console.warn("storage remove failed (ignored):", e); }
+  }
+}
+$("#modal-delete").addEventListener("click", async ()=>{
+  const p = state.currentPost; if(!p) return;
+  const msg = $("#d-msg"); const btn = $("#modal-delete");
+  if(!confirm("投稿「" + p.title + "」を削除しますか？\n削除すると元に戻せません。")) return;
+  btn.disabled = true; msg.textContent = "削除中…"; msg.className = "msg";
+  try{
+    await deletePostCompletely(p);
+    state.allPosts = state.allPosts.filter(x=>x.id!==p.id);
+    state.posts = state.posts.filter(x=>x.id!==p.id);
+    state.postTags.delete(p.id);
+    state.myFavs.delete(p.id); state.favCounts.delete(p.id);
+    closeModal();
+    renderTagGroups(); renderSelected(); renderGrid();
+    alert("投稿を削除しました。");
+  }catch(err){
+    msg.textContent = "削除に失敗しました：" + err.message; msg.className = "msg err";
+    btn.disabled = false;
+  }
 });
 </script>
 <script>
@@ -826,13 +924,37 @@ $("#m-add").addEventListener("click", async ()=>{
   await muteTag(t); $("#m-input").value=""; $("#m-suggest").innerHTML="";
 });
 
-/* ================= マイページ：通報の管理 ================= */
+/* ================= マイページ：通報の管理（管理人用） ================= */
+/* 管理人用：現在非表示中の投稿の一覧（自動非表示になった投稿の確認・復帰用） */
+function renderHiddenPosts(){
+  const box = document.getElementById("hidden-list");
+  if(!box) return;
+  const hidden = state.allPosts.filter(p=>p.hidden);
+  if(!hidden.length){ box.innerHTML = '<p class="hint">非表示中の投稿はありません。</p>'; return; }
+  box.innerHTML = hidden.map(p=>{
+    return '<div class="list-item"><span class="ttl">'+esc(p.title)+'</span> <span class="pill red">非表示中</span>'+
+      "<br>"+new Date(p.created_at).toLocaleString("ja-JP")+
+      '<div class="row" style="margin-top:8px">'+
+      '<button class="btn small" data-hidden-show="'+p.id+'">表示に戻す</button>'+
+      "</div></div>";
+  }).join("");
+  box.querySelectorAll("[data-hidden-show]").forEach(b=> b.addEventListener("click", async ()=>{
+    await sb.from("posts").update({hidden:false}).eq("id", b.dataset.hiddenShow);
+    await loadAll(); renderReports();
+  }));
+}
 async function renderReports(){
+  /* 管理人でない端末では、通報データを取得も表示もしない */
+  if(!IS_ADMIN){
+    const ap = document.getElementById("admin-panel");
+    if(ap) ap.style.display = "none";
+    return;
+  }
   const box = $("#report-list"); box.innerHTML = "読み込み中…";
   const r = await sb.from("reports").select("*").order("created_at",{ascending:false});
-  if(r.error){ box.innerHTML = '<p class="msg err">読み込みに失敗しました：'+esc(r.error.message)+"</p>"; return; }
+  if(r.error){ box.innerHTML = '<p class="msg err">読み込みに失敗しました：'+esc(r.error.message)+"</p>"; renderHiddenPosts(); return; }
   const postById = new Map(state.allPosts.map(p=>[p.id,p]));
-  if(!r.data.length){ box.innerHTML = '<p class="hint">通報はまだありません。</p>'; return; }
+  if(!r.data.length){ box.innerHTML = '<p class="hint">通報はまだありません。</p>'; renderHiddenPosts(); return; }
   box.innerHTML = r.data.map(rep=>{
     const p = postById.get(rep.post_id);
     const title = p ? p.title : "（削除済みの投稿）";
@@ -860,6 +982,7 @@ async function renderReports(){
     await sb.from("posts").update({hidden:false}).eq("id", pid);
     await loadAll(); renderReports();
   }));
+  renderHiddenPosts();
 }
 
 /* ================= バックアップ：書き出し／取り込み ================= */
